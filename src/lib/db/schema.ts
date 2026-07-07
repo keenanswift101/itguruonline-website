@@ -100,6 +100,7 @@ export const hostingPackages = pgTable("hosting_packages", {
   features: text("features").notNull().default(""), // newline-separated
   isPopular: boolean("is_popular").notNull().default(false),
   sortOrder: integer("sort_order").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
@@ -110,6 +111,7 @@ export const hostingPackages = pgTable("hosting_packages", {
 export const domainPrices = pgTable("domain_prices", {
   tld: varchar("tld", { length: 16 }).primaryKey(),
   priceRands: integer("price_rands"), // nullable — NULL = no price shown
+  isActive: boolean("is_active").notNull().default(true),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow()
@@ -263,6 +265,21 @@ export const tickets = pgTable("tickets", {
   // 'open' | 'in_progress' | 'resolved' — varchar(12); "in_progress" is 11 chars (Pitfall 1)
   status: varchar("status", { length: 12 }).notNull().default("open"),
   resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
+export const addons = pgTable("addons", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  description: text("description").notNull().default(""),
+  priceRands: integer("price_rands").notNull(),
+  pricePeriod: varchar("price_period", { length: 8 }).notNull().default("once"),
+  isActive: boolean("is_active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()

@@ -64,6 +64,13 @@
       "when": 1783416227763,
       "tag": "0008_tickets",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1783431419001,
+      "tag": "0009_pricing_active_addons",
+      "breakpoints": true
     }
   ]
 }
