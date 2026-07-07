@@ -66,3 +66,14 @@ describeIfDb("PATCH /api/admin/pricing/packages/[id] — DB tests", () => {
     expect(true).toBe(true);
   });
 });
+
+// Wave 0 — POST create route (built in 08.5-02). Real 401-guard test replaces these todos there.
+describe("POST /api/admin/pricing/packages — non-DB guards", () => {
+  it.todo("returns 401 when no session cookie is set");
+  it.todo("returns 422 when name is empty");
+});
+const describeIfDbPkg = process.env.NETLIFY_DB_URL ? describe : describe.skip;
+describeIfDbPkg("POST /api/admin/pricing/packages — DB tests", () => {
+  it.todo("generates a slug from name and returns 201");
+  it.todo("returns 422 when the derived slug already exists");
+});

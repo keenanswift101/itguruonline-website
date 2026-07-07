@@ -50,3 +50,13 @@ describeIfDb("PATCH /api/admin/pricing/domains/[tld] — DB tests", () => {
     expect(true).toBe(true);
   });
 });
+
+describe("POST /api/admin/pricing/domains — non-DB guards", () => {
+  it.todo("returns 401 when no session cookie is set");
+  it.todo("returns 422 for a malformed tld (missing leading dot)");
+});
+const describeIfDbDom = process.env.NETLIFY_DB_URL ? describe : describe.skip;
+describeIfDbDom("POST /api/admin/pricing/domains — DB tests", () => {
+  it.todo("creates a TLD row and returns 201");
+  it.todo("returns 422 when the tld already exists");
+});
