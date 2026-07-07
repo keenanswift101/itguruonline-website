@@ -13,6 +13,7 @@ const PatchSchema = z
     description: z.string().optional(),
     features: z.string().optional(), // newline-separated text, stored raw
     isPopular: z.boolean().optional(),
+    isActive: z.boolean().optional(),
   })
   .refine((o) => Object.keys(o).length > 0, { message: "At least one field required" });
 

@@ -67,10 +67,30 @@ describeIfDb("PATCH /api/admin/pricing/packages/[id] — DB tests", () => {
   });
 });
 
-// Wave 0 — POST create route (built in 08.5-02). Real 401-guard test replaces these todos there.
+function makePostRequest(body: unknown) {
+  return new Request("http://localhost:3000/api/admin/pricing/packages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
 describe("POST /api/admin/pricing/packages — non-DB guards", () => {
-  it.todo("returns 401 when no session cookie is set");
-  it.todo("returns 422 when name is empty");
+  it("returns 401 when no session cookie is set", async () => {
+    const { POST } = await import("./route");
+    const req = makePostRequest({ name: "Test", priceRands: 100 });
+    const res = await POST(req as any);
+    expect(res.status).toBe(401);
+    const body = await res.json();
+    expect(body.error).toBe("Unauthorized");
+  });
+
+  it("returns 401 before validation when name is empty (requireAdmin is first)", async () => {
+    const { POST } = await import("./route");
+    const req = makePostRequest({ name: "", priceRands: 100 });
+    const res = await POST(req as any);
+    expect(res.status).toBe(401);
+  });
 });
 const describeIfDbPkg = process.env.NETLIFY_DB_URL ? describe : describe.skip;
 describeIfDbPkg("POST /api/admin/pricing/packages — DB tests", () => {
