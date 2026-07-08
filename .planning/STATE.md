@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Clients, Tickets, Invoicing & Quotations
 status: executing
-stopped_at: Completed 08.6-05-PLAN.md
-last_updated: "2026-07-08T12:01:43.750Z"
+stopped_at: Completed 08.6-03-PLAN.md
+last_updated: "2026-07-08T12:02:56.181Z"
 last_activity: 2026-07-08
 progress:
   total_phases: 8
@@ -34,7 +34,7 @@ See: .planning/PROJECT.md (updated 2026-07-04)
 ## Current Position
 
 Phase: 08.6 (business-settings-owner-autonomy) — EXECUTING
-Plan: 3 of 6
+Plan: 4 of 6
 Status: Ready to execute
 Last activity: 2026-07-08
 
@@ -98,6 +98,7 @@ No outstanding follow-up here. If a future session sees this section, the subdom
 | Phase 08.6 P01 | 4min | 2 tasks | 3 files |
 | Phase 08.6 P02 | 13min | 2 tasks | 4 files |
 | Phase 08.6 P05 | 14min | 2 tasks | 5 files |
+| Phase 08.6 P03 | 6min | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -167,6 +168,7 @@ Recent decisions affecting current work:
 - [Phase 08.6]: 08.6-01: getBusinessSettings() is per-request (no module cache) resolving 15 keys DB->env->default; email.ts is the single from/BCC choke point, emailLayout(title,body,identity?) identity-driven with byte-for-byte DEFAULT_IDENTITY fallback; did NOT mark SET-02/SET-04 (foundation-only, mirrors 06-01/08-01/10-01)
 - [Phase 08.6]: 08.6-02: Settings write routes upsert every non-logo section to site_settings via onConflictDoUpdate (new KV keys unseeded); PATCH body is camelCase-per-section mapped to SETTINGS_KEYS; logo POST validates PNG/JPEG 400KB data URI, DELETE resets to '' for bundled fallback; did NOT mark SET-01..05 (backend only, UI in plan 06)
 - [Phase 08.6]: 08.6-05: public-site visible contact blocks (footer + contact/privacy/terms) now DB-identity-driven via getBusinessSettings; force-dynamic at (site) layout; SEO metadata left static (D-10); SET-02 stays open until settings UI (plan 06)
+- [Phase 08.6]: 08.6-03: invoice/quotation PDFs + their send/resend emails now read bank/identity/logo/doc-text from getBusinessSettings() per request (components stay pure, routes inject the business prop); banking on invoices only (D-06), bundled logo fallback (D-09); did NOT mark SET-01/02/03/05 complete — PDF-render half only, requirements land with the Settings write route + UI (plans 02/05)
 
 ### Pending Todos
 
@@ -180,8 +182,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-07-08T12:01:43.738Z
-Stopped at: Completed 08.6-05-PLAN.md
+Last session: 2026-07-08T12:02:42.806Z
+Stopped at: Completed 08.6-03-PLAN.md
 
 ### THIS SESSION (2026-07-08) — what just happened
 
