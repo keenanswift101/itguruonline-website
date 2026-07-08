@@ -51,9 +51,30 @@ describeIfDb("PATCH /api/admin/pricing/domains/[tld] — DB tests", () => {
   });
 });
 
+function makePostRequest(body: unknown) {
+  return new Request("http://localhost:3000/api/admin/pricing/domains", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
 describe("POST /api/admin/pricing/domains — non-DB guards", () => {
-  it.todo("returns 401 when no session cookie is set");
-  it.todo("returns 422 for a malformed tld (missing leading dot)");
+  it("returns 401 when no session cookie is set", async () => {
+    const { POST } = await import("./route");
+    const req = makePostRequest({ tld: ".test" });
+    const res = await POST(req as any);
+    expect(res.status).toBe(401);
+    const body = await res.json();
+    expect(body.error).toBe("Unauthorized");
+  });
+
+  it("returns 401 before validation for a malformed tld (requireAdmin is first)", async () => {
+    const { POST } = await import("./route");
+    const req = makePostRequest({ tld: "coza" });
+    const res = await POST(req as any);
+    expect(res.status).toBe(401);
+  });
 });
 const describeIfDbDom = process.env.NETLIFY_DB_URL ? describe : describe.skip;
 describeIfDbDom("POST /api/admin/pricing/domains — DB tests", () => {
