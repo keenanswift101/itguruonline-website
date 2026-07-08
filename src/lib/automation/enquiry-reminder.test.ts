@@ -27,6 +27,23 @@ vi.mock("@/lib/email", () => ({
   escapeHtml: (v: string) => v,
 }));
 
+// Reminder recipient + threshold + signature now come from getBusinessSettings()
+// (Plan 08.6-04). Mock it so the job resolves the same defaults as before
+// (ambrose@ recipient, 7-day stale threshold) without hitting the DB.
+vi.mock("@/lib/business-settings", () => ({
+  getBusinessSettings: vi.fn().mockResolvedValue({
+    reminderRecipientEmail: "ambrose@it-guru.co.za",
+    enquiryStaleDays: 7,
+    identity: {
+      companyName: "IT-Guru Online",
+      addressLines: ["Kuils River, Western Cape, South Africa"],
+      email: "info@it-guru.co.za",
+      phone: "+27 72 962 7608",
+      website: "it-guru.co.za",
+    },
+  }),
+}));
+
 vi.mock("resend");
 
 const describeIfDb = process.env.NETLIFY_DB_URL ? describe : describe.skip;
@@ -50,7 +67,6 @@ describe("runEnquiryReminderJob", () => {
     const { runEnquiryReminderJob } = await import("./enquiry-reminder");
 
     mockWhere
-      .mockResolvedValueOnce([{ value: "7" }]) // site_settings
       .mockResolvedValueOnce([
         { id: 1, name: "Alice", updatedAt: new Date("2026-07-01T00:00:00.000Z"), lastRemindedAt: null },
         { id: 2, name: "Bob", updatedAt: new Date("2026-06-20T00:00:00.000Z"), lastRemindedAt: null },
@@ -71,7 +87,6 @@ describe("runEnquiryReminderJob", () => {
     const { runEnquiryReminderJob } = await import("./enquiry-reminder");
 
     mockWhere
-      .mockResolvedValueOnce([{ value: "7" }])
       .mockResolvedValueOnce([{ id: 1, name: "Alice", updatedAt: new Date("2026-07-01T00:00:00.000Z"), lastRemindedAt: null }])
       .mockResolvedValueOnce([{ id: 2 }, { id: 3 }]); // 2 already reminded today
 
@@ -84,7 +99,6 @@ describe("runEnquiryReminderJob", () => {
     const { runEnquiryReminderJob } = await import("./enquiry-reminder");
 
     mockWhere
-      .mockResolvedValueOnce([{ value: "7" }])
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([]);
 
@@ -101,7 +115,6 @@ describe("runEnquiryReminderJob", () => {
     const { runEnquiryReminderJob } = await import("./enquiry-reminder");
 
     mockWhere
-      .mockResolvedValueOnce([{ value: "7" }])
       .mockResolvedValueOnce([
         { id: 10, name: "Alice", updatedAt: new Date("2026-07-01T00:00:00.000Z"), lastRemindedAt: null },
         { id: 20, name: "Bob", updatedAt: new Date("2026-06-20T00:00:00.000Z"), lastRemindedAt: null },
@@ -119,7 +132,6 @@ describe("runEnquiryReminderJob", () => {
     const { runEnquiryReminderJob } = await import("./enquiry-reminder");
 
     mockWhere
-      .mockResolvedValueOnce([{ value: "7" }])
       .mockResolvedValueOnce([{ id: 1, name: "Alice", updatedAt: new Date("2026-07-01T00:00:00.000Z"), lastRemindedAt: null }])
       .mockResolvedValueOnce([]);
 

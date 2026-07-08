@@ -1,12 +1,9 @@
 import { db } from "@/lib/db/index";
-import { invoices, siteSettings, automationRuns } from "@/lib/db/schema";
+import { invoices, automationRuns } from "@/lib/db/schema";
 import { eq, lt, or, isNull, and, inArray, sql } from "drizzle-orm";
 import { sendEmail, emailLayout, escapeHtml } from "@/lib/email";
 import { formatInvoiceNumber } from "@/lib/invoices";
-
-// Overridable for local testing (.env.local); production default unchanged.
-const ADMIN_REMINDER_EMAIL =
-  process.env.ADMIN_REMINDER_EMAIL ?? "ambrose@it-guru.co.za";
+import { getBusinessSettings } from "@/lib/business-settings";
 
 export interface InvoiceReminderResult {
   sent: number;
@@ -28,12 +25,10 @@ export async function runInvoiceReminderJob(
   const today = now.toISOString().slice(0, 10); // YYYY-MM-DD
 
   try {
-    // 1. Read invoice_overdue_reminder_days from site_settings (default 1)
-    const [setting] = await db
-      .select({ value: siteSettings.value })
-      .from(siteSettings)
-      .where(eq(siteSettings.key, "invoice_overdue_reminder_days"));
-    const reminderDays = parseInt(setting?.value ?? "1", 10);
+    // 1. Resolve owner-editable business settings (recipient, threshold,
+    //    signature identity) — DB -> env -> default precedence.
+    const business = await getBusinessSettings();
+    const reminderDays = business.invoiceOverdueReminderDays;
 
     const cutoffDate = new Date(now.getTime() - reminderDays * 24 * 60 * 60 * 1000);
     const cutoffDateStr = cutoffDate.toISOString().slice(0, 10);
@@ -112,9 +107,9 @@ export async function runInvoiceReminderJob(
         <p style="margin:16px 0 0 0;">Please follow up with the client or mark the invoice as paid in the admin panel.</p>
       `;
       await sendEmail({
-        to: ADMIN_REMINDER_EMAIL,
+        to: business.reminderRecipientEmail,
         subject,
-        html: emailLayout(subject, bodyHtml),
+        html: emailLayout(subject, bodyHtml, business.identity),
       });
       sentCount++;
     }

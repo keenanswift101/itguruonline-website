@@ -27,6 +27,23 @@ vi.mock("@/lib/email", () => ({
   escapeHtml: (v: string) => v,
 }));
 
+// Reminder recipient + threshold + signature now come from getBusinessSettings()
+// (Plan 08.6-04). Mock it so the job resolves the same defaults as before
+// (ambrose@ recipient, 1-day overdue threshold) without hitting the DB.
+vi.mock("@/lib/business-settings", () => ({
+  getBusinessSettings: vi.fn().mockResolvedValue({
+    reminderRecipientEmail: "ambrose@it-guru.co.za",
+    invoiceOverdueReminderDays: 1,
+    identity: {
+      companyName: "IT-Guru Online",
+      addressLines: ["Kuils River, Western Cape, South Africa"],
+      email: "info@it-guru.co.za",
+      phone: "+27 72 962 7608",
+      website: "it-guru.co.za",
+    },
+  }),
+}));
+
 vi.mock("resend");
 
 const describeIfDb = process.env.NETLIFY_DB_URL ? describe : describe.skip;
@@ -50,7 +67,6 @@ describe("runInvoiceReminderJob", () => {
     const { runInvoiceReminderJob } = await import("./invoice-reminder");
 
     mockWhere
-      .mockResolvedValueOnce([{ value: "1" }]) // site_settings
       .mockResolvedValueOnce([
         {
           id: 1,
@@ -88,7 +104,6 @@ describe("runInvoiceReminderJob", () => {
     const { runInvoiceReminderJob } = await import("./invoice-reminder");
 
     mockWhere
-      .mockResolvedValueOnce([{ value: "1" }])
       .mockResolvedValueOnce([
         {
           id: 1,
@@ -112,7 +127,6 @@ describe("runInvoiceReminderJob", () => {
     const { runInvoiceReminderJob } = await import("./invoice-reminder");
 
     mockWhere
-      .mockResolvedValueOnce([{ value: "1" }])
       .mockResolvedValueOnce([
         {
           id: 10,
@@ -138,7 +152,6 @@ describe("runInvoiceReminderJob", () => {
     const { runInvoiceReminderJob } = await import("./invoice-reminder");
 
     mockWhere
-      .mockResolvedValueOnce([{ value: "1" }])
       .mockResolvedValueOnce([
         {
           id: 10,
@@ -175,7 +188,7 @@ describe("runInvoiceReminderJob", () => {
   it("returns sent=0 skipped=0 when no invoices are overdue", async () => {
     const { runInvoiceReminderJob } = await import("./invoice-reminder");
 
-    mockWhere.mockResolvedValueOnce([{ value: "1" }]).mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+    mockWhere.mockResolvedValueOnce([]).mockResolvedValueOnce([]);
 
     const result = await runInvoiceReminderJob({ now: NOW });
 

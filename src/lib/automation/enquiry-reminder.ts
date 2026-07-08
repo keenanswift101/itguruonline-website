@@ -1,11 +1,8 @@
 import { db } from "@/lib/db/index";
-import { contactEnquiries, siteSettings, automationRuns } from "@/lib/db/schema";
+import { contactEnquiries, automationRuns } from "@/lib/db/schema";
 import { eq, ne, lt, or, isNull, and, inArray, sql } from "drizzle-orm";
 import { sendEmail, emailLayout, escapeHtml } from "@/lib/email";
-
-// Overridable for local testing (.env.local); production default unchanged.
-const ADMIN_REMINDER_EMAIL =
-  process.env.ADMIN_REMINDER_EMAIL ?? "ambrose@it-guru.co.za";
+import { getBusinessSettings } from "@/lib/business-settings";
 
 export interface EnquiryReminderResult {
   sent: number;
@@ -29,12 +26,10 @@ export async function runEnquiryReminderJob(
   const today = now.toISOString().slice(0, 10); // YYYY-MM-DD
 
   try {
-    // 1. Read enquiry_stale_days from site_settings (default 7 if unset)
-    const [setting] = await db
-      .select({ value: siteSettings.value })
-      .from(siteSettings)
-      .where(eq(siteSettings.key, "enquiry_stale_days"));
-    const staleDays = parseInt(setting?.value ?? "7", 10);
+    // 1. Resolve owner-editable business settings (recipient, threshold,
+    //    signature identity) — DB -> env -> default precedence.
+    const business = await getBusinessSettings();
+    const staleDays = business.enquiryStaleDays;
 
     const cutoffDate = new Date(now.getTime() - staleDays * 24 * 60 * 60 * 1000);
 
@@ -108,9 +103,9 @@ export async function runEnquiryReminderJob(
 
     const subject = `Stale Enquiry Reminder — ${staleEnquiries.length} enquiry(ies) need attention`;
     await sendEmail({
-      to: ADMIN_REMINDER_EMAIL,
+      to: business.reminderRecipientEmail,
       subject,
-      html: emailLayout(subject, bodyHtml),
+      html: emailLayout(subject, bodyHtml, business.identity),
     });
 
     // 5. Mark all reminded records with today's date (dedup for future runs)
