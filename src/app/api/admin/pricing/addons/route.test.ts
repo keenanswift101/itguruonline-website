@@ -51,3 +51,16 @@ describeIfDb("addons CRUD — DB tests", () => {
   it.todo("PATCH full-object body updates all fields");
   it.todo("PATCH { isActive: false } deactivates; getAddons() excludes it");
 });
+
+describe("DELETE /api/admin/pricing/addons/[id] — non-DB guards", () => {
+  it("returns 401 when no session cookie is set", async () => {
+    const { DELETE } = await import("./[id]/route");
+    const req = new Request("http://localhost:3000/api/admin/pricing/addons/1", {
+      method: "DELETE",
+    });
+    const res = await DELETE(req as any, { params: Promise.resolve({ id: "1" }) });
+    expect(res.status).toBe(401);
+    const body = await res.json();
+    expect(body.error).toBe("Unauthorized");
+  });
+});

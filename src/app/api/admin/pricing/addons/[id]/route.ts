@@ -44,3 +44,19 @@ export async function PATCH(
   await db.update(addons).set(parsed.data).where(eq(addons.id, id));
   return NextResponse.json({ ok: true });
 }
+
+// Hard delete (owner request, matching packages/domains). addons has no inbound FK references.
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const session = await requireAdmin();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { id: idParam } = await params;
+  const id = parseInt(idParam, 10);
+  if (Number.isNaN(id)) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+
+  await db.delete(addons).where(eq(addons.id, id));
+  return NextResponse.json({ ok: true });
+}
