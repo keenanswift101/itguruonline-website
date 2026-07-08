@@ -3,6 +3,7 @@ import { checkRateLimit } from "@/lib/rate-limiter";
 import { isTrustedOrigin } from "@/lib/csrf";
 import { getClientIp } from "@/lib/client-ip";
 import { sendEmail, emailLayout, escapeHtml, ADMIN_EMAIL } from "@/lib/email";
+import { getBusinessSettings, type BusinessIdentity } from "@/lib/business-settings";
 import { db } from "@/lib/db/index";
 import { contactEnquiries } from "@/lib/db/schema";
 
@@ -116,6 +117,15 @@ export async function POST(req: NextRequest) {
     console.error("[contact] DB insert failed:", err);
   }
 
+  // DB-driven signature identity for the email footer (best-effort — a settings
+  // read failure must never fail a successful submission).
+  let identity: BusinessIdentity | undefined;
+  try {
+    identity = (await getBusinessSettings()).identity;
+  } catch (err) {
+    console.error("[contact] settings read for email identity failed:", err);
+  }
+
   // ── Send admin notification email ───────────────────────────────────────
   await sendEmail({
     to: ADMIN_EMAIL,
@@ -130,7 +140,8 @@ export async function POST(req: NextRequest) {
         <p><strong>Subject:</strong> ${escapeHtml(payload.subject)}</p>
         <p><strong>Message:</strong></p>
         <p style="white-space: pre-wrap;">${escapeHtml(payload.message)}</p>
-      `
+      `,
+      identity
     ),
   });
 

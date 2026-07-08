@@ -11,6 +11,7 @@ import {
 import type { RegistrationFormData } from "@/lib/registration-types";
 import { sendEmail, emailLayout, escapeHtml, ADMIN_EMAIL } from "@/lib/email";
 import { getHostingPackages } from "@/lib/pricing";
+import { getBusinessSettings, type BusinessIdentity } from "@/lib/business-settings";
 import { db } from "@/lib/db/index";
 import { clientRegistrations } from "@/lib/db/schema";
 
@@ -169,6 +170,15 @@ export async function POST(req: NextRequest) {
     clean.stepC.websiteDesign && "Website Design",
   ].filter(Boolean) as string[];
 
+  // DB-driven signature identity for the email footer (best-effort — a settings
+  // read failure must never fail a successful registration).
+  let identity: BusinessIdentity | undefined;
+  try {
+    identity = (await getBusinessSettings()).identity;
+  } catch (err) {
+    console.error("[register] settings read for email identity failed:", err);
+  }
+
   await sendEmail({
     to: clean.stepA.email,
     subject: `Your IT-Guru Online registration — ${referenceId}`,
@@ -180,7 +190,8 @@ export async function POST(req: NextRequest) {
         <p><strong>Hosting Package:</strong> ${escapeHtml(hostingPackageName)}</p>
         ${selectedExtras.length ? `<p><strong>Add-ons:</strong> ${selectedExtras.map(escapeHtml).join(", ")}</p>` : ""}
         <p>We'll be in touch within one business day to confirm next steps.</p>
-      `
+      `,
+      identity
     ),
   });
 
@@ -201,7 +212,8 @@ export async function POST(req: NextRequest) {
         <p><strong>Hosting Package:</strong> ${escapeHtml(hostingPackageName)}</p>
         ${selectedExtras.length ? `<p><strong>Add-ons:</strong> ${selectedExtras.map(escapeHtml).join(", ")}</p>` : ""}
         ${clean.stepC.additionalServices ? `<p><strong>Additional Services:</strong> ${escapeHtml(clean.stepC.additionalServices)}</p>` : ""}
-      `
+      `,
+      identity
     ),
   });
 
