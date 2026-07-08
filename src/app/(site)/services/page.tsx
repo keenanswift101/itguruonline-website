@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CTAPanelBackground } from "@/components/ui/CTAPanelBackground";
 import { Reveal } from "@/components/ui/Reveal";
-import { getHostingPackages, getSiteSettings } from "@/lib/pricing";
+import { getHostingPackages, getAddons, getSiteSettings } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -134,6 +134,7 @@ const services = [
 
 export default async function ServicesPage() {
   const packages = await getHostingPackages();
+  const addons = await getAddons();
   const settings = await getSiteSettings();
   return (
     <div className="relative">
@@ -333,6 +334,49 @@ export default async function ServicesPage() {
           </Reveal>
         </div>
       </section>
+
+      {/* Add-on services (owner-managed, active only; hidden when empty) */}
+      {addons.length > 0 && (
+        <section className="relative overflow-hidden py-16 sm:py-24" aria-label="Add-on services">
+          <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            <Reveal className="text-center">
+              <p className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.25em] text-primary-400">
+                ~/add.ons
+              </p>
+              <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                Add-on Services
+              </h2>
+              <div className="mx-auto mt-5 h-1 w-16 rounded-full bg-primary-500" />
+              <p className="mt-4 text-lg text-slate-300">
+                Optional extras to bolt onto any plan.
+              </p>
+            </Reveal>
+
+            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {addons.map((a, i) => (
+                <Reveal
+                  key={a.id}
+                  delayMs={i * 80}
+                  className="rounded-2xl border border-white/15 bg-white/8 backdrop-blur-sm p-6 flex flex-col"
+                >
+                  <h3 className="text-xl font-bold text-white">{a.name}</h3>
+                  <div className="mt-3 flex items-baseline gap-1">
+                    <span className="text-3xl font-extrabold text-white">{`R${a.priceRands}`}</span>
+                    {a.pricePeriod !== "once" && (
+                      <span className="text-sm text-slate-300">
+                        {a.pricePeriod === "mo" ? "/month" : "/year"}
+                      </span>
+                    )}
+                  </div>
+                  {a.description && (
+                    <p className="mt-3 text-sm text-slate-300 flex-1">{a.description}</p>
+                  )}
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* CTA */}
       <section className="relative overflow-hidden py-16 sm:py-24" aria-label="Contact CTA">
