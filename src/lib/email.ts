@@ -1,9 +1,10 @@
 import { Resend } from "resend";
+import { getBusinessSettings } from "@/lib/business-settings";
+import type { BusinessIdentity } from "@/lib/business-settings";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "info@it-guru.co.za";
-const FROM_EMAIL = process.env.RESEND_FROM_EMAIL ?? "IT-Guru Online <info@it-guru.co.za>";
 
 /** Escapes HTML special characters to prevent injection into email markup. */
 export function escapeHtml(value: string): string {
@@ -26,8 +27,31 @@ const SIGNATURE_BG_URL = `${BASE_URL}/footer_bg.png`;
  * (Outlook desktop, Gmail, Yahoo, Apple Mail) strip <style> blocks and don't
  * support flexbox/grid, so this intentionally avoids both to render
  * consistently everywhere.
+ *
+ * The signature block renders from an optional `identity` (SET-02 owner-editable
+ * business identity). When omitted it falls back to DEFAULT_IDENTITY — the exact
+ * current hardcoded values — so existing callers stay byte-for-byte unchanged.
+ * The header logo stays a hosted static asset (D-08: Gmail blocks data URIs).
  */
-export function emailLayout(title: string, bodyHtml: string): string {
+const DEFAULT_IDENTITY: BusinessIdentity = {
+  companyName: "IT-Guru Online",
+  addressLines: ["Kuils River, Western Cape, South Africa"],
+  email: "info@it-guru.co.za",
+  phone: "+27 72 962 7608",
+  website: "it-guru.co.za",
+};
+
+export function emailLayout(
+  title: string,
+  bodyHtml: string,
+  identity?: BusinessIdentity
+): string {
+  const id = identity ?? DEFAULT_IDENTITY;
+  const websiteHref = id.website.match(/^https?:\/\//)
+    ? id.website
+    : `https://${id.website}`;
+  const telHref = `tel:${id.phone.replace(/\s+/g, "")}`;
+  const addressHtml = id.addressLines.map(escapeHtml).join("<br />");
   return `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -78,7 +102,7 @@ export function emailLayout(title: string, bodyHtml: string): string {
                 <![endif]-->
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                   <tr>
-                    <td style="font-size:13px; color:#ffffff; font-weight:700;">IT-Guru Online</td>
+                    <td style="font-size:13px; color:#ffffff; font-weight:700;">${escapeHtml(id.companyName)}</td>
                   </tr>
                   <tr>
                     <td style="font-size:11px; color:#2dd4bf; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; padding-top:2px;">
@@ -87,11 +111,11 @@ export function emailLayout(title: string, bodyHtml: string): string {
                   </tr>
                   <tr>
                     <td style="font-size:12px; color:#cbd5e1; padding-top:10px; line-height:1.7;">
-                      Kuils River, Western Cape, South Africa<br />
-                      <a href="mailto:info@it-guru.co.za" style="color:#7dd3fc; text-decoration:none;">info@it-guru.co.za</a>
+                      ${addressHtml}<br />
+                      <a href="mailto:${escapeHtml(id.email)}" style="color:#7dd3fc; text-decoration:none;">${escapeHtml(id.email)}</a>
                       &middot;
-                      <a href="tel:+27729627608" style="color:#7dd3fc; text-decoration:none;">+27 72 962 7608</a><br />
-                      <a href="${BASE_URL}" style="color:#7dd3fc; text-decoration:none;">it-guru.co.za</a>
+                      <a href="${escapeHtml(telHref)}" style="color:#7dd3fc; text-decoration:none;">${escapeHtml(id.phone)}</a><br />
+                      <a href="${escapeHtml(websiteHref)}" style="color:#7dd3fc; text-decoration:none;">${escapeHtml(id.website)}</a>
                     </td>
                   </tr>
                 </table>
@@ -126,16 +150,18 @@ interface SendEmailOptions {
 }
 
 // Every outgoing email is BCC'd to the business inbox (owner requirement:
-// IT-Guru must have a copy of all automation + transactional mail). Skipped
-// when the copy address is already a direct recipient. Override with
-// EMAIL_BCC_COPY; set it to "off" to disable entirely.
-const BCC_COPY_ADDRESS = process.env.EMAIL_BCC_COPY ?? "info@it-guru.co.za";
-
-function bccCopyFor(to: string | string[]): string | undefined {
-  if (BCC_COPY_ADDRESS.toLowerCase() === "off") return undefined;
+// IT-Guru must have a copy of all automation + transactional mail). The copy
+// address is now DB-driven (SET-04, via getBusinessSettings) — passed in from
+// sendEmail. Skipped when already a direct recipient. Set the address to "off"
+// (Settings or EMAIL_BCC_COPY fallback) to disable entirely.
+function bccCopyFor(
+  to: string | string[],
+  bccCopyAddress: string
+): string | undefined {
+  if (bccCopyAddress.toLowerCase() === "off") return undefined;
   const recipients = (Array.isArray(to) ? to : [to]).map((r) => r.toLowerCase());
-  if (recipients.includes(BCC_COPY_ADDRESS.toLowerCase())) return undefined;
-  return BCC_COPY_ADDRESS;
+  if (recipients.includes(bccCopyAddress.toLowerCase())) return undefined;
+  return bccCopyAddress;
 }
 
 /**
@@ -154,11 +180,14 @@ export async function sendEmail({
     return;
   }
 
-  const bcc = bccCopyFor(to);
+  // Single choke point: from-address + BCC-copy are DB-driven (SET-04/D-11),
+  // falling back to env/default inside getBusinessSettings.
+  const business = await getBusinessSettings();
+  const bcc = bccCopyFor(to, business.bccCopyAddress);
 
   try {
     const { error } = await resend.emails.send({
-      from: FROM_EMAIL,
+      from: business.fromEmail,
       to,
       subject,
       html,
