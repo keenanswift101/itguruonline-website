@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { getHostingPackages, getDomainPriceMap, getSiteSettings } from "@/lib/pricing";
+import { getAllHostingPackagesAdmin, getAllDomainPricesAdmin, getSiteSettings } from "@/lib/pricing";
 import { PricingPackagesTable } from "./PricingPackagesTable";
 import { DomainPricesTable } from "./DomainPricesTable";
 import { SiteSettingsForm } from "./SiteSettingsForm";
@@ -12,9 +12,9 @@ export default async function AdminPricingPage() {
   const session = await requireAdmin();
   if (!session) redirect("/admin/login");
 
-  const [packages, domainPrices, settings] = await Promise.all([
-    getHostingPackages(),
-    getDomainPriceMap(),
+  const [packages, domainRows, settings] = await Promise.all([
+    getAllHostingPackagesAdmin(),
+    getAllDomainPricesAdmin(),
     getSiteSettings(),
   ]);
 
@@ -23,7 +23,7 @@ export default async function AdminPricingPage() {
       <header>
         <h1 className="text-2xl font-bold text-(--text-primary)">Pricing</h1>
         <p className="text-(--text-secondary) text-sm mt-1">
-          Edits auto-save on blur and appear on the public site on its next page load.
+          Edit a card, then Save Changes to publish. Deactivated items are hidden from the public site but kept here.
         </p>
       </header>
 
@@ -34,7 +34,7 @@ export default async function AdminPricingPage() {
 
       <section aria-label="Domain prices" className="space-y-3">
         <h2 className="text-lg font-semibold text-(--text-primary)">Domain Prices</h2>
-        <DomainPricesTable domainPrices={domainPrices} />
+        <DomainPricesTable rows={domainRows} />
       </section>
 
       <section aria-label="Site settings" className="space-y-3">

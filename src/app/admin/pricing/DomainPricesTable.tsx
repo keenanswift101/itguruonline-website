@@ -1,125 +1,319 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/ui/Toast";
+import { Spinner } from "@/components/ui/Spinner";
+import type { DomainPriceAdminRow } from "@/lib/pricing";
 
-type SaveState = "idle" | "saving" | "saved" | "error";
-
-async function patch(url: string, body: unknown): Promise<boolean> {
-  try {
-    const res = await fetch(url, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-function SaveIndicator({ state }: { state: SaveState }) {
-  if (state === "saving") {
-    return <span className="text-xs text-(--text-secondary)">Saving…</span>;
-  }
-  if (state === "saved") {
-    return <span className="text-xs text-green-400 transition-opacity">Saved ✓</span>;
-  }
-  if (state === "error") {
-    return <span className="text-xs text-red-400">Save failed</span>;
-  }
-  return null;
-}
-
-interface DomainPricesTableProps {
-  domainPrices: Record<string, number | null>;
-}
-
-export function DomainPricesTable({ domainPrices }: DomainPricesTableProps) {
+function DomainRow({ row }: { row: DomainPriceAdminRow }) {
   const router = useRouter();
-  const [values, setValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      Object.entries(domainPrices).map(([tld, price]) => [
-        tld,
-        price != null ? String(price) : "",
-      ])
-    )
-  );
-  const [saveStates, setSaveStates] = useState<Record<string, SaveState>>({});
+  const toast = useToast();
+  const [isEditing, setIsEditing] = useState(false);
+  const [price, setPrice] = useState(row.priceRands != null ? String(row.priceRands) : "");
+  const [saving, setSaving] = useState(false);
+  const [toggling, setToggling] = useState(false);
 
-  function setSaveState(tld: string, state: SaveState) {
-    setSaveStates((prev) => ({ ...prev, [tld]: state }));
+  const url = `/api/admin/pricing/domains/${encodeURIComponent(row.tld)}`;
+
+  function startEdit() {
+    setPrice(row.priceRands != null ? String(row.priceRands) : "");
+    setIsEditing(true);
   }
 
-  async function handleBlur(tld: string) {
-    const raw = values[tld] ?? "";
-    const trimmed = raw.trim();
-    const original = domainPrices[tld];
+  function cancel() {
+    setPrice(row.priceRands != null ? String(row.priceRands) : "");
+    setIsEditing(false);
+  }
 
-    // Determine the new value: blank = null, otherwise parse as number
-    const newPrice: number | null = trimmed === "" ? null : Number(trimmed);
-
-    // Skip save if unchanged
-    if (newPrice === original) return;
-
-    setSaveState(tld, "saving");
-    const url = `/api/admin/pricing/domains/${encodeURIComponent(tld)}`;
-    const ok = await patch(url, { priceRands: newPrice });
-    setSaveState(tld, ok ? "saved" : "error");
-    if (ok) {
-      setTimeout(() => setSaveState(tld, "idle"), 1500);
-      router.refresh();
+  async function save() {
+    setSaving(true);
+    try {
+      const trimmed = price.trim();
+      const res = await fetch(url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ priceRands: trimmed === "" ? null : Number(trimmed) }),
+      });
+      if (res.ok) {
+        toast.success("Domain price saved.");
+        setIsEditing(false);
+        router.refresh();
+      } else {
+        toast.error("Save failed — check the price and try again.");
+      }
+    } catch {
+      toast.error("Save failed — check the price and try again.");
+    } finally {
+      setSaving(false);
     }
   }
 
-  const entries = Object.entries(domainPrices);
+  async function toggleActive() {
+    setToggling(true);
+    try {
+      const res = await fetch(url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: !row.isActive }),
+      });
+      if (res.ok) {
+        toast.success(row.isActive ? "Deactivated." : "Reactivated.");
+        router.refresh();
+      } else {
+        toast.error("Action failed.");
+      }
+    } catch {
+      toast.error("Action failed.");
+    } finally {
+      setToggling(false);
+    }
+  }
 
-  if (entries.length === 0) {
+  return (
+    <tr className={`border-b border-(--border-color) last:border-0 ${row.isActive ? "" : "opacity-50"}`}>
+      <td className="px-4 py-3 font-mono text-(--text-primary)">{row.tld}</td>
+      <td className="px-4 py-3">
+        {isEditing ? (
+          <input
+            type="number"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            placeholder="—"
+            min={0}
+            className="w-28 rounded-lg border border-(--border-color) bg-white/10 px-3 py-1 text-sm text-(--text-primary) placeholder:text-(--text-secondary) focus:outline-none focus:ring-1 focus:ring-white/30"
+          />
+        ) : (
+          <span className="text-(--text-primary)">R{row.priceRands ?? "—"}</span>
+        )}
+      </td>
+      <td className="px-4 py-3 text-sm text-(--text-secondary)">
+        {row.isActive ? "Active" : "Inactive"}
+      </td>
+      <td className="px-4 py-3">
+        <div className="flex gap-2">
+          {isEditing ? (
+            <>
+              <button
+                type="button"
+                onClick={save}
+                disabled={saving}
+                className="btn-metallic px-3 py-1 text-xs disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {saving ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Spinner className="w-3.5 h-3.5" /> Saving…
+                  </span>
+                ) : (
+                  "Save"
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={cancel}
+                disabled={saving}
+                className="btn-glass px-3 py-1 text-xs disabled:opacity-60"
+              >
+                Cancel
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" onClick={startEdit} className="btn-glass px-3 py-1 text-xs">
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={toggleActive}
+                disabled={toggling}
+                className="px-3 py-1 text-xs rounded-lg border border-(--border-color) text-(--text-secondary) hover:text-(--text-primary) disabled:opacity-60"
+              >
+                {toggling ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Spinner className="w-3.5 h-3.5" /> Working…
+                  </span>
+                ) : row.isActive ? (
+                  "Deactivate"
+                ) : (
+                  "Reactivate"
+                )}
+              </button>
+            </>
+          )}
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+function AddTldForm() {
+  const router = useRouter();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [tld, setTld] = useState("");
+  const [price, setPrice] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  function close() {
+    setOpen(false);
+    setTld("");
+    setPrice("");
+    setError(null);
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    try {
+      const trimmedPrice = price.trim();
+      const res = await fetch("/api/admin/pricing/domains", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tld,
+          priceRands: trimmedPrice === "" ? null : Number(trimmedPrice),
+        }),
+      });
+
+      if (res.status === 201) {
+        toast.success("TLD created.");
+        close();
+        router.refresh();
+        return;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 422 && data.fields?.tld) {
+        setError(data.fields.tld[0]);
+        toast.error("Please fix the highlighted field.");
+      } else {
+        const msg = data.error ?? "Failed to create TLD.";
+        setError(msg);
+        toast.error(msg);
+      }
+    } catch {
+      const msg = "Couldn't reach the server. Check your connection and try again.";
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (!open) {
     return (
-      <p className="text-sm text-(--text-secondary)">No domain prices found. Check the database seed.</p>
+      <button type="button" onClick={() => setOpen(true)} className="btn-glass px-4 py-2 text-sm">
+        + Add TLD
+      </button>
     );
   }
 
   return (
-    <div className="rounded-xl border border-(--border-color) bg-(--bg-primary)/80 backdrop-blur-sm overflow-hidden">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-(--border-color)">
-            <th className="px-4 py-3 text-left text-xs font-medium text-(--text-secondary) uppercase tracking-wide">
-              TLD
-            </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-(--text-secondary) uppercase tracking-wide">
-              Price (R/yr) — leave blank to hide
-            </th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-(--text-secondary) uppercase tracking-wide w-24">
-              Status
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map(([tld]) => (
-            <tr key={tld} className="border-b border-(--border-color) last:border-0">
-              <td className="px-4 py-3 font-mono text-(--text-primary)">{tld}</td>
-              <td className="px-4 py-3">
-                <input
-                  type="number"
-                  value={values[tld] ?? ""}
-                  onChange={(e) =>
-                    setValues((prev) => ({ ...prev, [tld]: e.target.value }))
-                  }
-                  onBlur={() => handleBlur(tld)}
-                  placeholder="—"
-                  min={0}
-                  className="w-28 rounded-lg border border-(--border-color) bg-white/10 px-3 py-1 text-sm text-(--text-primary) placeholder:text-(--text-secondary) focus:outline-none focus:ring-1 focus:ring-white/30"
-                />
-              </td>
-              <td className="px-4 py-3">
-                <SaveIndicator state={saveStates[tld] ?? "idle"} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <form
+      onSubmit={handleSubmit}
+      aria-label="Add TLD"
+      className="rounded-xl border border-(--border-color) bg-(--bg-primary)/80 backdrop-blur-sm p-5"
+    >
+      <h3 className="text-sm font-semibold text-(--text-primary) mb-4">Add TLD</h3>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="space-y-1">
+          <label htmlFor="new-tld" className="block text-xs font-medium text-(--text-secondary) uppercase tracking-wide">
+            TLD
+          </label>
+          <input
+            id="new-tld"
+            type="text"
+            required
+            value={tld}
+            onChange={(e) => setTld(e.target.value)}
+            placeholder=".co.za"
+            className="w-full rounded-lg border border-(--border-color) bg-white/10 px-3 py-1.5 text-sm text-(--text-primary) placeholder:text-(--text-secondary) focus:outline-none focus:ring-1 focus:ring-white/30"
+          />
+          {error && <p className="text-xs text-red-400">{error}</p>}
+        </div>
+
+        <div className="space-y-1">
+          <label htmlFor="new-tld-price" className="block text-xs font-medium text-(--text-secondary) uppercase tracking-wide">
+            Price (R/yr, optional)
+          </label>
+          <input
+            id="new-tld-price"
+            type="number"
+            min={0}
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            placeholder="—"
+            className="w-full rounded-lg border border-(--border-color) bg-white/10 px-3 py-1.5 text-sm text-(--text-primary) placeholder:text-(--text-secondary) focus:outline-none focus:ring-1 focus:ring-white/30"
+          />
+        </div>
+      </div>
+
+      <div className="mt-4 flex gap-2">
+        <button
+          type="submit"
+          disabled={submitting}
+          className="btn-metallic px-4 py-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          {submitting ? (
+            <span className="inline-flex items-center gap-2">
+              <Spinner /> Creating…
+            </span>
+          ) : (
+            "Create"
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={close}
+          disabled={submitting}
+          className="btn-glass px-4 py-2 text-sm disabled:opacity-60"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+interface DomainPricesTableProps {
+  rows: DomainPriceAdminRow[];
+}
+
+export function DomainPricesTable({ rows }: DomainPricesTableProps) {
+  return (
+    <div className="space-y-4">
+      <AddTldForm />
+      {rows.length === 0 ? (
+        <p className="text-sm text-(--text-secondary)">No domain prices yet — add one above.</p>
+      ) : (
+        <div className="rounded-xl border border-(--border-color) bg-(--bg-primary)/80 backdrop-blur-sm overflow-hidden">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-(--border-color)">
+                <th className="px-4 py-3 text-left text-xs font-medium text-(--text-secondary) uppercase tracking-wide">
+                  TLD
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-(--text-secondary) uppercase tracking-wide">
+                  Price (R/yr)
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-(--text-secondary) uppercase tracking-wide">
+                  Status
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-(--text-secondary) uppercase tracking-wide">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <DomainRow key={row.tld} row={row} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
