@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 import ContactForm from "@/components/forms/ContactForm";
 import { Reveal } from "@/components/ui/Reveal";
-import { getSiteSettings } from "@/lib/pricing";
+import { getBusinessSettings } from "@/lib/business-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -14,8 +14,10 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const settings = await getSiteSettings();
-  const contactEmail = settings.contact_email ?? "info@it-guru.co.za";
+  const { identity } = await getBusinessSettings();
+  const contactEmail = identity.email;
+  const contactPhone = identity.phone;
+  const contactAddress = identity.addressLines.join(", ");
 
   const contactDetails = [
     {
@@ -25,8 +27,8 @@ export default async function ContactPage() {
         </svg>
       ),
       label: "Phone / WhatsApp",
-      value: "+27 72 962 7608",
-      href: "tel:+27729627608",
+      value: contactPhone,
+      href: `tel:${contactPhone.replace(/\s/g, "")}`,
     },
     {
       icon: (
@@ -56,7 +58,7 @@ export default async function ContactPage() {
         </svg>
       ),
       label: "Location",
-      value: "Kuils River, Western Cape, South Africa",
+      value: contactAddress,
       href: "https://maps.google.com/?q=Kuils+River,+Western+Cape,+South+Africa",
     },
   ];
@@ -149,7 +151,7 @@ export default async function ContactPage() {
                   <p className="text-sm font-semibold group-hover:text-primary-700 transition-colors">
                     Chat on WhatsApp
                   </p>
-                  <p className="text-xs text-(--text-secondary)">+27 72 962 7608</p>
+                  <p className="text-xs text-(--text-secondary)">{contactPhone}</p>
                 </div>
                 <svg className="ml-auto h-4 w-4 text-(--text-secondary) group-hover:text-primary-700 transition-colors" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />

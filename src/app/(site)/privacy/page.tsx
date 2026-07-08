@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/ui/Reveal";
+import { getBusinessSettings } from "@/lib/business-settings";
+
+// Visible contact block reads business identity from the DB, so this page
+// renders per-request. SEO metadata below stays static (D-10).
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -9,7 +14,8 @@ export const metadata: Metadata = {
     "IT-Guru Online's Privacy Policy — how we collect, use, and protect your personal information in accordance with the Protection of Personal Information Act (POPIA).",
 };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { identity } = await getBusinessSettings();
   const updated = "23 March 2026";
 
   return (
@@ -125,17 +131,17 @@ export default function PrivacyPage() {
                 <li>
                   <strong className="text-(--text-primary)">IT-Guru Online</strong>
                 </li>
-                <li>Kuils River, Western Cape, South Africa</li>
+                <li>{identity.addressLines.join(", ")}</li>
                 <li>
                   Email:{" "}
-                  <a href="mailto:info@it-guru.co.za" className="text-primary-700 hover:underline">
-                    info@it-guru.co.za
+                  <a href={`mailto:${identity.email}`} className="text-primary-700 hover:underline">
+                    {identity.email}
                   </a>
                 </li>
                 <li>
                   Phone:{" "}
-                  <a href="tel:+27729627608" className="text-primary-700 hover:underline">
-                    +27 72 962 7608
+                  <a href={`tel:${identity.phone.replace(/\s/g, "")}`} className="text-primary-700 hover:underline">
+                    {identity.phone}
                   </a>
                 </li>
               </ul>
