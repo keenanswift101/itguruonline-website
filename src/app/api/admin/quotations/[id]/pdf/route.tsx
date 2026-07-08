@@ -4,6 +4,7 @@ import { db } from "@/lib/db/index";
 import { quotations, quotationLineItems } from "@/lib/db/schema";
 import { formatQuotationNumber } from "@/lib/quotations";
 import { generateQuotationPdfBuffer } from "@/lib/quotation-pdf";
+import { getBusinessSettings } from "@/lib/business-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,8 @@ export async function GET(
     .where(eq(quotationLineItems.quotationId, numId))
     .orderBy(asc(quotationLineItems.sortOrder), asc(quotationLineItems.id));
 
-  const buffer = await generateQuotationPdfBuffer(quotation, lineItems);
+  const business = await getBusinessSettings();
+  const buffer = await generateQuotationPdfBuffer(quotation, lineItems, business);
   const filename = `Quotation-${formatQuotationNumber(quotation.id)}.pdf`;
 
   // new Uint8Array(...) — Buffer<ArrayBufferLike> is rejected by the DOM

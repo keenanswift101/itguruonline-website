@@ -6,6 +6,7 @@ import { quotations, quotationLineItems } from "@/lib/db/schema";
 import { formatQuotationNumber } from "@/lib/quotations";
 import { generateQuotationPdfBuffer } from "@/lib/quotation-pdf";
 import { sendEmail, emailLayout } from "@/lib/email";
+import { getBusinessSettings } from "@/lib/business-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -35,15 +36,17 @@ export async function POST(
     .from(quotationLineItems)
     .where(eq(quotationLineItems.quotationId, numId))
     .orderBy(asc(quotationLineItems.sortOrder), asc(quotationLineItems.id));
-  const pdfBuffer = await generateQuotationPdfBuffer(q, lineItems);
+  const business = await getBusinessSettings();
+  const pdfBuffer = await generateQuotationPdfBuffer(q, lineItems, business);
   const reference = formatQuotationNumber(q.id);
 
   await sendEmail({
     to: q.clientEmail,
-    subject: `Quotation ${reference} from IT-Guru Online`,
+    subject: `Quotation ${reference} from ${business.identity.companyName}`,
     html: emailLayout(
       `Quotation ${reference}`,
-      `<p>Good day,</p><p>Please find quotation ${reference} attached as a PDF, valid until ${q.validUntil}.</p><p>Thank you,<br/>IT-Guru Online</p>`
+      `<p>Good day,</p><p>Please find quotation ${reference} attached as a PDF, valid until ${q.validUntil}.</p><p>Thank you,<br/>${business.identity.companyName}</p>`,
+      business.identity
     ),
     attachments: [{ filename: `Quotation-${reference}.pdf`, content: pdfBuffer }],
   });

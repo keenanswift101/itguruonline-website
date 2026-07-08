@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { generateQuotationPdfBuffer } from "@/lib/quotation-pdf";
+import { DEFAULTS } from "@/lib/business-settings";
 
 describe("generateQuotationPdfBuffer", () => {
   it("returns a non-empty Buffer starting with the %PDF magic header", async () => {
@@ -19,6 +20,7 @@ describe("generateQuotationPdfBuffer", () => {
         updatedAt: new Date(),
       } as never,
       [{ description: "Item", quantity: 1, unitPriceRands: 100, lineTotalRands: 100 } as never],
+      DEFAULTS as never,
     );
     expect(buf.length).toBeGreaterThan(0);
     expect(buf.subarray(0, 5).toString("latin1")).toBe("%PDF-");

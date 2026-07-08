@@ -8,6 +8,7 @@ import { ALLOWED_TRANSITIONS } from "@/lib/quotation-status";
 import { generateQuotationPdfBuffer } from "@/lib/quotation-pdf";
 import { sendEmail, emailLayout } from "@/lib/email";
 import { formatQuotationNumber } from "@/lib/quotations";
+import { getBusinessSettings } from "@/lib/business-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -61,14 +62,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       .from(quotationLineItems)
       .where(eq(quotationLineItems.quotationId, numId))
       .orderBy(asc(quotationLineItems.sortOrder), asc(quotationLineItems.id));
-    const pdfBuffer = await generateQuotationPdfBuffer(updated, lineItems);
+    const business = await getBusinessSettings();
+    const pdfBuffer = await generateQuotationPdfBuffer(updated, lineItems, business);
     const reference = formatQuotationNumber(updated.id);
     await sendEmail({
       to: updated.clientEmail!,
-      subject: `Quotation ${reference} from IT-Guru Online`,
+      subject: `Quotation ${reference} from ${business.identity.companyName}`,
       html: emailLayout(
         `Quotation ${reference}`,
-        `<p>Good day,</p><p>Please find quotation ${reference} attached as a PDF, valid until ${updated.validUntil}. If you have any questions, simply reply to this email.</p><p>Thank you,<br/>IT-Guru Online</p>`
+        `<p>Good day,</p><p>Please find quotation ${reference} attached as a PDF, valid until ${updated.validUntil}. If you have any questions, simply reply to this email.</p><p>Thank you,<br/>${business.identity.companyName}</p>`,
+        business.identity
       ),
       attachments: [{ filename: `Quotation-${reference}.pdf`, content: pdfBuffer }],
     });

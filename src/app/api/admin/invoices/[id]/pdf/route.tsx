@@ -4,6 +4,7 @@ import { db } from "@/lib/db/index";
 import { invoices, invoiceLineItems } from "@/lib/db/schema";
 import { formatInvoiceNumber } from "@/lib/invoices";
 import { generateInvoicePdfBuffer } from "@/lib/invoice-pdf";
+import { getBusinessSettings } from "@/lib/business-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,8 @@ export async function GET(
     .where(eq(invoiceLineItems.invoiceId, numId))
     .orderBy(asc(invoiceLineItems.sortOrder), asc(invoiceLineItems.id));
 
-  const buffer = await generateInvoicePdfBuffer(invoice, lineItems);
+  const business = await getBusinessSettings();
+  const buffer = await generateInvoicePdfBuffer(invoice, lineItems, business);
 
   const filename =
     invoice.status === "draft"

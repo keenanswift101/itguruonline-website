@@ -6,6 +6,7 @@ import { invoices, invoiceLineItems } from "@/lib/db/schema";
 import { formatInvoiceNumber } from "@/lib/invoices";
 import { generateInvoicePdfBuffer } from "@/lib/invoice-pdf";
 import { sendEmail, emailLayout } from "@/lib/email";
+import { getBusinessSettings } from "@/lib/business-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -35,15 +36,17 @@ export async function POST(
     .from(invoiceLineItems)
     .where(eq(invoiceLineItems.invoiceId, numId))
     .orderBy(asc(invoiceLineItems.sortOrder), asc(invoiceLineItems.id));
-  const pdfBuffer = await generateInvoicePdfBuffer(inv, lineItems);
+  const business = await getBusinessSettings();
+  const pdfBuffer = await generateInvoicePdfBuffer(inv, lineItems, business);
   const invoiceNumber = formatInvoiceNumber(inv.fiscalYear, inv.sequenceNumber);
 
   await sendEmail({
     to: inv.clientEmail,
-    subject: `Invoice ${invoiceNumber} from IT-Guru Online`,
+    subject: `Invoice ${invoiceNumber} from ${business.identity.companyName}`,
     html: emailLayout(
       `Invoice ${invoiceNumber}`,
-      `<p>Good day,</p><p>Please find invoice ${invoiceNumber} attached as a PDF.</p><p>Thank you,<br/>IT-Guru Online</p>`
+      `<p>Good day,</p><p>Please find invoice ${invoiceNumber} attached as a PDF.</p><p>Thank you,<br/>${business.identity.companyName}</p>`,
+      business.identity
     ),
     attachments: [{ filename: `Invoice-${invoiceNumber}.pdf`, content: pdfBuffer }],
   });
