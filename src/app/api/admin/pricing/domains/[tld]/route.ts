@@ -46,3 +46,18 @@ export async function PATCH(
     .where(eq(domainPrices.tld, tld));
   return NextResponse.json({ ok: true });
 }
+
+// Hard delete (owner request). domain_prices has no inbound FK references.
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: Promise<{ tld: string }> }
+) {
+  const session = await requireAdmin();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { tld: tldParam } = await params;
+  const tld = decodeURIComponent(tldParam);
+
+  await db.delete(domainPrices).where(eq(domainPrices.tld, tld));
+  return NextResponse.json({ ok: true });
+}

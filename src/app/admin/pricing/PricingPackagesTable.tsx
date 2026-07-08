@@ -33,6 +33,8 @@ function PackageCard({ pkg }: { pkg: HostingPackageDTO }) {
   const [fields, setFields] = useState<EditableFields>(() => toEditable(pkg));
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   function startEdit() {
     setFields(toEditable(pkg));
@@ -91,6 +93,25 @@ function PackageCard({ pkg }: { pkg: HostingPackageDTO }) {
       toast.error("Action failed.");
     } finally {
       setToggling(false);
+    }
+  }
+
+  async function remove() {
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/pricing/packages/${pkg.id}`, { method: "DELETE" });
+      if (res.ok) {
+        toast.success("Package deleted.");
+        router.refresh();
+      } else {
+        toast.error("Delete failed.");
+        setConfirmingDelete(false);
+      }
+    } catch {
+      toast.error("Delete failed.");
+      setConfirmingDelete(false);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -240,7 +261,7 @@ function PackageCard({ pkg }: { pkg: HostingPackageDTO }) {
         </ul>
       )}
 
-      <div className="flex gap-2 pt-2">
+      <div className="flex flex-wrap items-center gap-2 pt-2">
         <button type="button" onClick={startEdit} className="btn-glass px-4 py-1.5 text-sm">
           Edit
         </button>
@@ -260,6 +281,41 @@ function PackageCard({ pkg }: { pkg: HostingPackageDTO }) {
             "Reactivate"
           )}
         </button>
+        {confirmingDelete ? (
+          <span className="inline-flex items-center gap-2">
+            <span className="text-xs text-red-400">Really delete?</span>
+            <button
+              type="button"
+              onClick={remove}
+              disabled={deleting}
+              className="px-3 py-1.5 text-sm rounded-lg border border-red-400/50 text-red-400 hover:bg-red-400/10 disabled:opacity-60"
+            >
+              {deleting ? (
+                <span className="inline-flex items-center gap-2">
+                  <Spinner /> Deleting…
+                </span>
+              ) : (
+                "Delete"
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmingDelete(false)}
+              disabled={deleting}
+              className="px-3 py-1.5 text-sm rounded-lg border border-(--border-color) text-(--text-secondary) hover:text-(--text-primary) disabled:opacity-60"
+            >
+              Keep
+            </button>
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmingDelete(true)}
+            className="px-4 py-1.5 text-sm rounded-lg border border-red-400/30 text-red-400/80 hover:text-red-400 hover:border-red-400/50 disabled:opacity-60"
+          >
+            Delete
+          </button>
+        )}
       </div>
     </div>
   );

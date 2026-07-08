@@ -13,6 +13,8 @@ function DomainRow({ row }: { row: DomainPriceAdminRow }) {
   const [price, setPrice] = useState(row.priceRands != null ? String(row.priceRands) : "");
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const url = `/api/admin/pricing/domains/${encodeURIComponent(row.tld)}`;
 
@@ -67,6 +69,25 @@ function DomainRow({ row }: { row: DomainPriceAdminRow }) {
       toast.error("Action failed.");
     } finally {
       setToggling(false);
+    }
+  }
+
+  async function remove() {
+    setDeleting(true);
+    try {
+      const res = await fetch(url, { method: "DELETE" });
+      if (res.ok) {
+        toast.success("TLD deleted.");
+        router.refresh();
+      } else {
+        toast.error("Delete failed.");
+        setConfirmingDelete(false);
+      }
+    } catch {
+      toast.error("Delete failed.");
+      setConfirmingDelete(false);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -138,6 +159,41 @@ function DomainRow({ row }: { row: DomainPriceAdminRow }) {
                   "Reactivate"
                 )}
               </button>
+              {confirmingDelete ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="text-xs text-red-400">Really?</span>
+                  <button
+                    type="button"
+                    onClick={remove}
+                    disabled={deleting}
+                    className="px-3 py-1 text-xs rounded-lg border border-red-400/50 text-red-400 hover:bg-red-400/10 disabled:opacity-60"
+                  >
+                    {deleting ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Spinner className="w-3.5 h-3.5" /> Deleting…
+                      </span>
+                    ) : (
+                      "Delete"
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingDelete(false)}
+                    disabled={deleting}
+                    className="px-3 py-1 text-xs rounded-lg border border-(--border-color) text-(--text-secondary) hover:text-(--text-primary) disabled:opacity-60"
+                  >
+                    Keep
+                  </button>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmingDelete(true)}
+                  className="px-3 py-1 text-xs rounded-lg border border-red-400/30 text-red-400/80 hover:text-red-400 hover:border-red-400/50"
+                >
+                  Delete
+                </button>
+              )}
             </>
           )}
         </div>

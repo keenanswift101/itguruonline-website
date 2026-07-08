@@ -97,3 +97,25 @@ describeIfDbPkg("POST /api/admin/pricing/packages — DB tests", () => {
   it.todo("generates a slug from name and returns 201");
   it.todo("returns 422 when the derived slug already exists");
 });
+
+describe("DELETE /api/admin/pricing/packages/[id] — non-DB guards", () => {
+  it("returns 401 when no session cookie is set", async () => {
+    const { DELETE } = await import("./[id]/route");
+    const req = new Request("http://localhost:3000/api/admin/pricing/packages/1", {
+      method: "DELETE",
+    });
+    const res = await DELETE(req as any, { params: Promise.resolve({ id: "1" }) });
+    expect(res.status).toBe(401);
+    const body = await res.json();
+    expect(body.error).toBe("Unauthorized");
+  });
+
+  it("returns 401 before id validation (requireAdmin is first)", async () => {
+    const { DELETE } = await import("./[id]/route");
+    const req = new Request("http://localhost:3000/api/admin/pricing/packages/abc", {
+      method: "DELETE",
+    });
+    const res = await DELETE(req as any, { params: Promise.resolve({ id: "abc" }) });
+    expect(res.status).toBe(401);
+  });
+});

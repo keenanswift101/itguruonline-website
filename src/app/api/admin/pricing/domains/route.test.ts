@@ -81,3 +81,16 @@ describeIfDbDom("POST /api/admin/pricing/domains — DB tests", () => {
   it.todo("creates a TLD row and returns 201");
   it.todo("returns 422 when the tld already exists");
 });
+
+describe("DELETE /api/admin/pricing/domains/[tld] — non-DB guards", () => {
+  it("returns 401 when no session cookie is set", async () => {
+    const { DELETE } = await import("./[tld]/route");
+    const req = new Request("http://localhost:3000/api/admin/pricing/domains/.co.za", {
+      method: "DELETE",
+    });
+    const res = await DELETE(req as any, { params: Promise.resolve({ tld: ".co.za" }) });
+    expect(res.status).toBe(401);
+    const body = await res.json();
+    expect(body.error).toBe("Unauthorized");
+  });
+});

@@ -46,3 +46,20 @@ export async function PATCH(
   await db.update(hostingPackages).set(parsed.data).where(eq(hostingPackages.id, id));
   return NextResponse.json({ ok: true });
 }
+
+// Hard delete (owner request). Safe: billing_schedules.package_id is onDelete: "set null",
+// and registrations store the package name as plain varchar — no cascading data loss.
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const session = await requireAdmin();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { id: idParam } = await params;
+  const id = parseInt(idParam, 10);
+  if (Number.isNaN(id)) return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+
+  await db.delete(hostingPackages).where(eq(hostingPackages.id, id));
+  return NextResponse.json({ ok: true });
+}
