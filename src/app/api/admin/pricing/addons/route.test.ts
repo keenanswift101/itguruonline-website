@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, vi } from "vitest";
 import { GET, POST } from "./route";
+import { PATCH } from "./[id]/route";
 
 vi.mock("next/headers", () => ({
   cookies: vi.fn().mockResolvedValue({ get: vi.fn().mockReturnValue(undefined) }),
@@ -31,7 +32,17 @@ describe("GET/POST /api/admin/pricing/addons — non-DB guards", () => {
   it.todo("POST returns 422 when name is empty");
 });
 describe("PATCH /api/admin/pricing/addons/[id] — non-DB guards", () => {
-  it.todo("returns 401 when no session cookie is set");
+  it("returns 401 when no session cookie is set", async () => {
+    const req = new Request("http://localhost:3000/api/admin/pricing/addons/1", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive: false }),
+    });
+    const res = await PATCH(req as any, { params: Promise.resolve({ id: "1" }) });
+    expect(res.status).toBe(401);
+    const body = await res.json();
+    expect(body.error).toBe("Unauthorized");
+  });
 });
 
 const describeIfDb = process.env.NETLIFY_DB_URL ? describe : describe.skip;
