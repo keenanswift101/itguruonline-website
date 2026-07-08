@@ -6,6 +6,18 @@ import { getDomainPriceMap } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
+// Static editorial copy per known TLD; rows themselves come from the live domain_prices
+// table (active only), so owner-added TLDs appear with the fallback description.
+const TLD_INFO: Record<string, { desc: string; rec: string; popular?: boolean }> = {
+  ".co.za": { desc: "South African businesses", rec: "Local credibility", popular: true },
+  ".com": { desc: "Global / international reach", rec: "Universal recognition" },
+  ".net": { desc: "Tech & network companies", rec: "Good alternative" },
+  ".org": { desc: "Non-profits & organisations", rec: "Good alternative" },
+  ".online": { desc: "Online businesses & services", rec: "Modern & affordable" },
+  ".africa": { desc: "Pan-African businesses", rec: "Growing recognition" },
+};
+const TLD_INFO_FALLBACK = { desc: "General-purpose domains", rec: "Available on request" };
+
 export const metadata: Metadata = {
   title: "Domain Availability Checker",
   description:
@@ -107,42 +119,28 @@ export default async function DomainCheckerPage() {
                   <th scope="col" className="px-4 py-3 text-left font-semibold text-white">
                     Recommended
                   </th>
+                  <th scope="col" className="px-4 py-3 text-left font-semibold text-white">
+                    Price
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10">
-                {[
-                  {
-                    tld: ".co.za",
-                    desc: "South African businesses",
-                    rec: "Local credibility",
-                    popular: true,
-                  },
-                  {
-                    tld: ".com",
-                    desc: "Global / international reach",
-                    rec: "Universal recognition",
-                  },
-                  {
-                    tld: ".net",
-                    desc: "Tech & network companies",
-                    rec: "Good alternative",
-                  },
-                  {
-                    tld: ".org",
-                    desc: "Non-profits & organisations",
-                    rec: "Good alternative",
-                  },
-                  {
-                    tld: ".online",
-                    desc: "Online businesses & services",
-                    rec: "Modern & affordable",
-                  },
-                  {
-                    tld: ".africa",
-                    desc: "Pan-African businesses",
-                    rec: "Growing recognition",
-                  },
-                ].map((row) => (
+                {Object.entries(domainPrices)
+                  .sort(([a], [b]) => {
+                    const order = Object.keys(TLD_INFO);
+                    const ia = order.indexOf(a);
+                    const ib = order.indexOf(b);
+                    if (ia !== -1 && ib !== -1) return ia - ib;
+                    if (ia !== -1) return -1;
+                    if (ib !== -1) return 1;
+                    return a.localeCompare(b);
+                  })
+                  .map(([tld, price]) => ({
+                    tld,
+                    price,
+                    ...(TLD_INFO[tld] ?? TLD_INFO_FALLBACK),
+                  }))
+                  .map((row) => (
                   <tr
                     key={row.tld}
                     className={`hover:bg-white/5 transition-colors ${row.popular ? "bg-amber-400/8" : ""}`}
@@ -159,6 +157,9 @@ export default async function DomainCheckerPage() {
                     </td>
                     <td className="px-4 py-3 text-slate-300">{row.desc}</td>
                     <td className="px-4 py-3 text-slate-300">{row.rec}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-white">
+                      {row.price != null ? `R${row.price}/yr` : "—"}
+                    </td>
                   </tr>
                 ))}
               </tbody>
