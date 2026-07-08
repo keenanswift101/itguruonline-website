@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-07-08T06:12:51.953Z",
+  "phase": "08.5",
+  "phase_name": "pricing-management",
+  "phase_dir": ".planning/phases/08.5-pricing-management",
+  "plan": 5,
+  "task": 3,
+  "total_tasks": 3,
+  "status": "paused",
+  "completed_tasks": [
+    {"id": "08.5-01", "name": "Schema foundation: isActive columns + addons table + migration 0009 + pricing.ts read split", "status": "done", "commit": "27a9f8d..5731194"},
+    {"id": "08.5-02", "name": "Packages+domains backend: POST create + PATCH full-object/isActive", "status": "done", "commit": "baea8e9, e513aed"},
+    {"id": "08.5-03", "name": "Add-ons backend: GET/POST/PATCH routes", "status": "done", "commit": "ee4d49b, 578f3d1"},
+    {"id": "08.5-04", "name": "Packages+domains admin UI (Edit→Save-card) + hard delete + DB-driven domain-checker price table", "status": "done", "commit": "9837be3, f82ed22, 23cbb58, 2964c3c"},
+    {"id": "08.5-05", "name": "Add-ons UI: AddonsTable + admin section + public /services section", "status": "done", "commit": "dcb75b2, fde0a94"},
+    {"id": "extra", "name": "Site Settings moved from /admin/pricing to /admin/settings (owner request)", "status": "done", "commit": "8e98a0a"},
+    {"id": "verification", "name": "Phase verified 8/8 must-haves (08.5-VERIFICATION.md, status: passed), PRICE-06..10 complete, docs committed", "status": "done", "commit": "059159c"}
+  ],
+  "remaining_tasks": [],
+  "blockers": [],
+  "human_actions_pending": [
+    {"action": "Restart `netlify dev` in your own terminal for local testing", "context": "The original netlify dev was killed to recover from a wedged worker pool; the replacement ran inside the ended Claude session's background and dies with it", "blocking": false},
+    {"action": "Decide when to deploy: merge dev → main (fast-forward) and push", "context": "Phase 8.5 (17 commits) is on dev only; production unaffected until pushed to main. Migration 0009 auto-applies on deploy.", "blocking": false}
+  ],
+  "decisions": [
+    {"decision": "Hard delete added for packages/TLDs/add-ons (DELETE routes + confirm-step UI) beyond PRICE-08's soft-delete", "rationale": "Owner checkpoint request; safe — only inbound FK (billing_schedules.package_id) is onDelete set-null", "phase": "08.5"},
+    {"decision": "Public /domain-checker extensions table reworked from hardcoded array to live getDomainPriceMap() with a Price column", "rationale": "Owner found TLD price edits never displayed publicly — table had no price field at all", "phase": "08.5"},
+    {"decision": "Plans 04 (fixes) and 05 executed inline by orchestrator instead of subagents", "rationale": "Subagent session limit hit (resets 09:30 Africa/Windhoek); all acceptance criteria + checkpoints still completed and owner-approved", "phase": "08.5"}
+  ],
+  "uncommitted_files": ["deno.lock (netlify dev side effect — safe to discard or ignore)"],
+  "next_action": "Plan Phase 8.6 Business Settings & Owner Autonomy (sign-off-critical): /gsd:discuss-phase 8.6 or /gsd:plan-phase 8.6",
+  "context_notes": "Clean phase boundary — nothing mid-flight. Remaining v2.1 phases: 8.6 (Business Settings, sign-off-critical), 8.7 (Submissions→Tickets), 9 (Dashboard + NAV-01 counters). Local dev DB was re-provisioned during this session (port changes on each netlify dev restart; data persists), migration 0009 applied locally. An 'SSL Certificate' R150 once-off add-on exists in the LOCAL dev DB from checkpoint testing — keep or delete via /admin/pricing. Known tool quirk: gsd-tools 'phase complete' misses roadmap checkboxes for phases tagged [INSERTED] and can mis-advance STATE's next phase — verify both manually after completing 8.6/8.7."
+}
