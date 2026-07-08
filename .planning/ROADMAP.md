@@ -134,7 +134,13 @@ Plans:
   4. Owner can edit notification/automation settings (reminder recipient, BCC address, reminder-day thresholds) from Settings
   5. Owner can upload/replace the PDF logo from Settings; no hardcoded business/banking constants remain in the PDF/email components
 **Notes**: Move BANK_OPTIONS + company block out of InvoiceDocument.tsx/QuotationDocument.tsx into site_settings (or a settings JSON), read via a getBusinessSettings() helper. Extend the existing SiteSettingsForm / Settings page. Logo upload needs a store (Netlify Blob or a settings-held data URI — decide in research). This directly satisfies the client's explicit sign-off requirement for full admin autonomy.
-**Plans**: TBD
+**Plans**: 6 plans (KV-JSON storage, no migration; per-request read helper — no stale cache)
+- [x] 08.6-01-PLAN.md — Foundation: getBusinessSettings() read helper + email.ts choke-point (DB from/bcc, identity signature) [Wave 1]
+- [x] 08.6-02-PLAN.md — Write routes: GET/PATCH /api/admin/settings + logo upload/remove route (zod 422, from-domain validation) [Wave 2]
+- [ ] 08.6-03-PLAN.md — PDF documents + 6 delivery routes read bank/identity/logo/doc-text from settings (banking invoices-only) [Wave 2]
+- [ ] 08.6-04-PLAN.md — Email + automation wiring: reminder recipient/thresholds + DB signature across reminder/register/contact mail [Wave 2]
+- [x] 08.6-05-PLAN.md — Public-site identity: Footer + contact/privacy/terms contact blocks from identity (SEO metadata untouched) [Wave 2]
+- [ ] 08.6-06-PLAN.md — Settings page UI: 5 sectioned Edit-Save cards (Banking add/remove, Identity, Document Text, Notifications, Logo); retire auto-save form [Wave 3]
 **UI hint**: yes
 
 ### Phase 8.7: Website Submissions → Tickets [INSERTED 2026-07-07]

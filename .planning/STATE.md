@@ -3,13 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Clients, Tickets, Invoicing & Quotations
 status: executing
-last_updated: "2026-07-08T05:43:13.962Z"
+stopped_at: Completed 08.6-05-PLAN.md
+last_updated: "2026-07-08T12:01:43.750Z"
 last_activity: 2026-07-08
 progress:
   total_phases: 8
   completed_phases: 5
-  total_plans: 26
-  completed_plans: 26
+  total_plans: 32
+  completed_plans: 30
 ---
 
 # Project State
@@ -19,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-04)
 
 **Core value:** Every enquiry and client interaction is captured and actionable in one place, with hosting/domain pricing editable live.
-**Current focus:** Phase 8.6 — Business Settings & Owner Autonomy (next up; sign-off-critical)
+**Current focus:** Phase 08.6 — business-settings-owner-autonomy
 
 **v2.1 design decisions (locked with owner):** Clients = new first-class entity (add manual OR convert enquiry/registration); build lightweight in-portal ticketing (tickets linked to clients); invoice→client via optional `client_id` FK with auto-fill (free-text one-off invoices stay valid); dashboard reworked to show open tickets + new leads + unpaid/overdue invoices + revenue-this-month + recent activity. Research skipped (standard CRUD on the established v2.0 stack).
 
@@ -32,9 +33,9 @@ See: .planning/PROJECT.md (updated 2026-07-04)
 
 ## Current Position
 
-Phase: 8.6 (business-settings-owner-autonomy)
-Plan: Not started (needs /gsd:plan-phase 8.6)
-Status: Ready to plan
+Phase: 08.6 (business-settings-owner-autonomy) — EXECUTING
+Plan: 3 of 6
+Status: Ready to execute
 Last activity: 2026-07-08
 
 Progress: v2.0 shipped (5/5). v2.1: Phases 6 (Clients), 7 (Tickets), 8 (Invoicing & Delivery), 8.5 (Pricing Management — verified 8/8, completed 2026-07-08), 10 (Quotations) COMPLETE. Remaining: 8.6 (Business Settings — sign-off-critical), 8.7 (Submissions→Tickets), 9 (Dashboard + nav counters).
@@ -94,6 +95,9 @@ No outstanding follow-up here. If a future session sees this section, the subdom
 | Phase 08.5 P01 | 15min | 3 tasks | 7 files |
 | Phase 08.5 P02 | 20min | 2 tasks | 6 files |
 | Phase 08.5 P03 | 8min | 2 tasks | 3 files |
+| Phase 08.6 P01 | 4min | 2 tasks | 3 files |
+| Phase 08.6 P02 | 13min | 2 tasks | 4 files |
+| Phase 08.6 P05 | 14min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -160,6 +164,9 @@ Recent decisions affecting current work:
 - [Phase 08.5]: 08.5-03: fixed accidental co-commit of parallel executor's in-progress domains files via soft reset + selective restage (shared-worktree git hygiene, no source changes)
 - [Phase 08.5]: 08.5-02 correction: did not mark PRICE-06/07/08/09 complete - this plan only built the backend POST/PATCH routes (no owner-facing UI); reverted REQUIREMENTS.md checkboxes/traceability back to unchecked/In Progress, mirroring the 06-01/08-01/10-01/07-01/08.5-01 pattern - UI ships in 08.5-04
 - [Phase 08.5]: 08.5-03 correction: PRICE-10 reverted to unchecked/In Progress in REQUIREMENTS.md — this plan only built the backend GET/POST/PATCH addons routes, not the owner-facing AddonsTable UI or public services add-ons section (that's 08.5-05's job)
+- [Phase 08.6]: 08.6-01: getBusinessSettings() is per-request (no module cache) resolving 15 keys DB->env->default; email.ts is the single from/BCC choke point, emailLayout(title,body,identity?) identity-driven with byte-for-byte DEFAULT_IDENTITY fallback; did NOT mark SET-02/SET-04 (foundation-only, mirrors 06-01/08-01/10-01)
+- [Phase 08.6]: 08.6-02: Settings write routes upsert every non-logo section to site_settings via onConflictDoUpdate (new KV keys unseeded); PATCH body is camelCase-per-section mapped to SETTINGS_KEYS; logo POST validates PNG/JPEG 400KB data URI, DELETE resets to '' for bundled fallback; did NOT mark SET-01..05 (backend only, UI in plan 06)
+- [Phase 08.6]: 08.6-05: public-site visible contact blocks (footer + contact/privacy/terms) now DB-identity-driven via getBusinessSettings; force-dynamic at (site) layout; SEO metadata left static (D-10); SET-02 stays open until settings UI (plan 06)
 
 ### Pending Todos
 
@@ -171,21 +178,41 @@ Recent decisions affecting current work:
 - None currently blocking v2.1 roadmap/planning. Full historical blocker log preserved in git history of this file (v2.0 security audit, testing-methodology traps, etc. — all resolved).
 - Reminder for Phase 6 planning: new `clients` table migration will be `0005` (0000 initial, 0001 CRM, 0002 pricing, 0003 invoices, 0004 automation).
 
-## Session Continuity — HANDOFF FOR NEW SESSION (2026-07-07)
+## Session Continuity
 
-**Everything is committed on `dev` and pushed to origin/dev. `dev` is 24 commits ahead of `main` (main = last prod deploy `218ad9f`). Nothing is lost; a fresh session resumes cleanly.**
+Last session: 2026-07-08T12:01:43.738Z
+Stopped at: Completed 08.6-05-PLAN.md
 
-### DONE this session (v2.1)
+### THIS SESSION (2026-07-08) — what just happened
 
-- Phase 6 Clients ✅, Phase 8 Linked Invoicing & Delivery ✅, Phase 10 Quotations ✅, Phase 7 Tickets ✅ (all verified). Plus: brand logo on all PDFs, global toast+spinner feedback system across every admin action, friendly line-item validation messages, dev-only CSP unsafe-eval fix.
-- Deployed to prod once this session (`218ad9f`): Clients + Invoicing & Delivery + Quotations + toasts + logo. **NOT yet deployed: Phase 7 Tickets, the friendly-message fix, the CSP dev fix, and everything from Phase 8.5 onward.**
+- Resumed via /gsd:resume-work; consumed and deleted the completed-Phase-8.5 HANDOFF.json + .continue-here.md.
+- Ran /gsd:discuss-phase 8.6 (all 4 gray areas discussed). Wrote `08.6-CONTEXT.md` + `08.6-DISCUSSION-LOG.md`. **Doc commits are OFF in this project's GSD config (`commit_docs: false`)** — both files are UNCOMMITTED in the working tree along with STATE.md/ROADMAP.md/REQUIREMENTS.md edits. Do NOT expect them in git log; they're on disk.
+- Archived the `2026-07-07-pricing-add-packages-edit-save-ux` todo to `todos/completed/` (already delivered by Phase 8.5).
+
+### Phase 8.6 decisions LOCKED (full detail in 08.6-CONTEXT.md — read it before planning)
+
+- **Settings page:** Edit→Save cards per section (retire auto-save-on-blur), one `/admin/settings` page, sections = Banking / Identity / Document Text / Notifications / Logo. Existing 4 settings fold in.
+- **Banking (SET-01):** structured fields (name/bank/acct/branch), add/remove any count, **invoice PDFs only** (quotes keep validity footer).
+- **Logo (SET-05):** data URI in `site_settings`, PDFs only, falls back to bundled `public/FullLogo_Transparent.png`.
+- **Identity (SET-02):** site-wide visible details from DB (PDFs, emails, public footer/contact/privacy/terms) — **SEO metadata stays static**.
+- **From-address:** owner-editable **with domain-validation-on-save** (must be `@it-guru.co.za`).
+- **Notifications (SET-04):** reminder recipient + BCC editable; **password-reset recipient stays hardcoded** (account-recovery anchor).
+- Claude's discretion: site_settings JSON shape (KV vs new table → migration 0010 only if a table is warranted), read/caching strategy (avoid stale module-cache after edits), logo constraints, Document-Text field granularity.
+
+### Carried context from previous session (2026-07-08 handoff)
+
+- Everything through Phase 8.5 is committed on `dev`; **NOT yet deployed** — production `main` is still at `218ad9f` (pre-Tickets). Deploy = ff-merge dev→main + push when owner asks (migration 0009 auto-applies).
+- Owner must restart `netlify dev` in their own terminal (the previous session's background instance died with it). Local DB migrations applied through 0009; port changes per restart, data persists.
+- Local dev DB has a leftover test add-on "SSL Certificate" (R150, once-off) — owner may keep or delete via /admin/pricing; local only.
+- `deno.lock` may show modified (netlify dev side effect) — safe to discard.
+- **Tool quirk:** gsd-tools `phase complete` misses roadmap checkboxes for `[INSERTED]` phases and can mis-advance STATE's next phase — verify both manually after completing 8.6/8.7.
+- If admin saves all 500 with "Jest worker encountered 2 child process exceptions": next dev worker pool crashed — restart netlify dev, not a code bug.
 
 ### NEXT — resume order
 
-1. **`/gsd:execute-phase 8.5`** (Pricing Management) — 5 plans/4 waves, PLANNED + VERIFIED, ready. Adds packages/domains/add-ons, Edit→Save-card UX (retires per-field auto-save), deactivate. Migration 0009.
-2. **Phase 8.6 Business Settings** (SIGN-OFF-CRITICAL) — plan+build: owner edits banking/business-identity/doc-footer/notification-emails/logo from Settings; PDFs/emails read from `site_settings` (currently HARDCODED in InvoiceDocument.tsx lines 47-59, 85-88). `/gsd:plan-phase 8.6`.
-3. **Phase 8.7 Submissions→Tickets** — auto-create a ticket from each contact/registration submission + bump bell. NOTE: requires making `tickets.client_id` NULLABLE (currently NOT NULL) — migration + UI must handle null client.
-4. **Phase 9 Dashboard + Nav counters** — overview tiles + total-item count badges on nav (NAV-01, "total items" not actionable).
+1. **Phase 8.6 Business Settings** (SIGN-OFF-CRITICAL) — context DONE. Run **`/gsd:plan-phase 8.6`** (context file is prescriptive; `--skip-research` is reasonable). Optionally `/gsd:ui-phase 8.6` first for the Settings-page UI contract. Hardcoded constants to migrate are catalogued in 08.6-CONTEXT.md `<code_context>` (InvoiceDocument BANK_OPTIONS `:43-62` + company block `:81-89`; QuotationDocument `:55-58`/`:124-133`; email.ts `:5-6`/`:88-94`/`:132`; both reminder job modules).
+2. **Phase 8.7 Submissions→Tickets** — auto-create a ticket from each contact/registration submission + bump bell. NOTE: requires making `tickets.client_id` NULLABLE (currently NOT NULL) — migration + UI must handle null client.
+3. **Phase 9 Dashboard + Nav counters** — overview tiles + total-item count badges on nav (NAV-01, "total items" not actionable).
 
 ### LOCAL DEV state (owner is testing locally)
 
@@ -198,6 +225,15 @@ Recent decisions affecting current work:
 
 ### Open todos (`.planning/todos/pending/`)
 
-- Notification bell for registrations (partly built), pricing add-packages (now Phase 8.5), + others.
+- Notification bell for registrations (partly built) + others. (pricing add-packages todo archived to done this session — Phase 8.5 delivered it.)
+
+### Uncommitted working tree at handoff (expected — `commit_docs: false`)
+
+- `?? .planning/phases/08.6-business-settings-owner-autonomy/` (new — CONTEXT.md + DISCUSSION-LOG.md)
+- `?? .planning/todos/completed/` (new — the archived pricing todo)
+- ` M .planning/STATE.md` (this file)
+- ` D .planning/HANDOFF.json`, ` D .planning/phases/08.5-.../. continue-here.md`, ` D .planning/todos/pending/2026-07-07-pricing-...md` (consumed/moved this session)
+- ` M deno.lock` (netlify dev side effect — safe to discard)
+- Last commit is `fdb6e35 docs: session handoff — Phase 8.5 complete/verified` — ROADMAP.md/REQUIREMENTS.md are already committed there. Nothing above is a source-code change; all `.planning/` docs. Safe to leave as-is for the next session.
 
 Resume file: None
