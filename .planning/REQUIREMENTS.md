@@ -53,11 +53,11 @@ Requirements for the v2.1 milestone. Each maps to exactly one roadmap phase (Pha
 
 ### Pricing Management (added 2026-07-07, Phase 8.5 — before Dashboard)
 
-- [ ] **PRICE-06**: Owner can add a brand-new hosting package (all fields), which appears on the public services page live with no code deploy
-- [ ] **PRICE-07**: Owner edits a hosting package via an explicit Edit → Save Changes flow — each package is a read-only card by default, an Edit button unlocks the fields, a single Save Changes button commits all edits at once, then it returns to the read-only card (no per-field auto-save) to prevent accidental changes
-- [ ] **PRICE-08**: Owner can deactivate and reactivate a hosting package (hidden from the public site when inactive, data retained — no hard delete)
-- [ ] **PRICE-09**: Owner can add a new domain TLD price, and edit/deactivate existing TLD prices via the same Edit → Save-card flow
-- [ ] **PRICE-10**: Owner can create, edit (Edit → Save-card), and deactivate add-on items — a new priced-extras concept (name, description, price) — which appear on the public services page as an add-ons section; all pricing changes reflect live with no deploy
+- [x] **PRICE-06**: Owner can add a brand-new hosting package (all fields), which appears on the public services page live with no code deploy
+- [x] **PRICE-07**: Owner edits a hosting package via an explicit Edit → Save Changes flow — each package is a read-only card by default, an Edit button unlocks the fields, a single Save Changes button commits all edits at once, then it returns to the read-only card (no per-field auto-save) to prevent accidental changes
+- [x] **PRICE-08**: Owner can deactivate and reactivate a hosting package (hidden from the public site when inactive, data retained); hard Delete also available with confirm step (owner request, 2026-07-08)
+- [x] **PRICE-09**: Owner can add a new domain TLD price, and edit/deactivate existing TLD prices via the same Edit → Save-card flow
+- [x] **PRICE-10**: Owner can create, edit (Edit → Save-card), and deactivate add-on items — a new priced-extras concept (name, description, price) — which appear on the public services page as an add-ons section; all pricing changes reflect live with no deploy
 
 ### Business Settings & Owner Autonomy (added 2026-07-07, Phase 8.6 — sign-off-critical)
 
@@ -124,11 +124,11 @@ Requirements for the v2.1 milestone. Each maps to exactly one roadmap phase (Pha
 | QUOTE-04 | Phase 10 | Pending |
 | QUOTE-05 | Phase 10 | Pending |
 | QUOTE-06 | Phase 10 | Complete |
-| PRICE-06 | Phase 8.5 | In Progress (08.5-02 built the POST create route + slug-gen/uniqueness; owner-facing Add Package UI lands in 08.5-04) |
-| PRICE-07 | Phase 8.5 | In Progress (08.5-02 built the PATCH route accepting full-object edits; Edit→Save-card UI lands in 08.5-04) |
-| PRICE-08 | Phase 8.5 | In Progress (08.5-02 built the PATCH isActive toggle route; Deactivate/Reactivate UI lands in 08.5-04) |
-| PRICE-09 | Phase 8.5 | In Progress (08.5-02 built the POST create-TLD route + PATCH priceRands/isActive; owner-facing UI lands in 08.5-04) |
-| PRICE-10 | Phase 8.5 | In Progress (08.5-03 built the GET/POST/PATCH add-ons routes; owner-facing AddonsTable UI + public services add-ons section land in 08.5-05) |
+| PRICE-06 | Phase 8.5 | Complete (2026-07-08) |
+| PRICE-07 | Phase 8.5 | Complete (2026-07-08) |
+| PRICE-08 | Phase 8.5 | Complete (2026-07-08) |
+| PRICE-09 | Phase 8.5 | Complete (2026-07-08) |
+| PRICE-10 | Phase 8.5 | Complete (2026-07-08) |
 | SET-01 | Phase 8.6 | Pending |
 | SET-02 | Phase 8.6 | Pending |
 | SET-03 | Phase 8.6 | Pending |

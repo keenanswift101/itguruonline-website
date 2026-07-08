@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Clients, Tickets, Invoicing & Quotations
 status: executing
-last_updated: "2026-07-08T03:43:23.493Z"
+last_updated: "2026-07-08T05:43:13.962Z"
 last_activity: 2026-07-08
 progress:
   total_phases: 8
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 26
-  completed_plans: 24
+  completed_plans: 26
 ---
 
 # Project State
@@ -19,7 +19,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-04)
 
 **Core value:** Every enquiry and client interaction is captured and actionable in one place, with hosting/domain pricing editable live.
-**Current focus:** Phase 08.5 — pricing-management
+**Current focus:** Phase 8.6 — Business Settings & Owner Autonomy (next up; sign-off-critical)
 
 **v2.1 design decisions (locked with owner):** Clients = new first-class entity (add manual OR convert enquiry/registration); build lightweight in-portal ticketing (tickets linked to clients); invoice→client via optional `client_id` FK with auto-fill (free-text one-off invoices stay valid); dashboard reworked to show open tickets + new leads + unpaid/overdue invoices + revenue-this-month + recent activity. Research skipped (standard CRUD on the established v2.0 stack).
 
@@ -32,12 +32,12 @@ See: .planning/PROJECT.md (updated 2026-07-04)
 
 ## Current Position
 
-Phase: 08.5 (pricing-management) — EXECUTING
-Plan: 4 of 5
-Status: Ready to execute
+Phase: 8.6 (business-settings-owner-autonomy)
+Plan: Not started (needs /gsd:plan-phase 8.6)
+Status: Ready to plan
 Last activity: 2026-07-08
 
-Progress: v2.0 shipped (5/5). v2.1: Phases 6 (Clients), 7 (Tickets), 8 (Invoicing & Delivery), 10 (Quotations) COMPLETE. Remaining: 8.5 (Pricing, planned/verified), 8.6 (Business Settings — sign-off-critical), 8.7 (Submissions→Tickets), 9 (Dashboard + nav counters).
+Progress: v2.0 shipped (5/5). v2.1: Phases 6 (Clients), 7 (Tickets), 8 (Invoicing & Delivery), 8.5 (Pricing Management — verified 8/8, completed 2026-07-08), 10 (Quotations) COMPLETE. Remaining: 8.6 (Business Settings — sign-off-critical), 8.7 (Submissions→Tickets), 9 (Dashboard + nav counters).
 
 ## Side Task: admin.it-guru.co.za subdomain — DONE (2026-07-04)
 

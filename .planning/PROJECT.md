@@ -29,6 +29,7 @@ Every enquiry and client interaction is captured and actionable in one place, wi
 
 ### Validated
 
+- ✓ Owner can add/edit (Edit→Save-card)/deactivate/delete hosting packages, domain TLD prices, and add-on items from /admin/pricing, all reflected live on the public site (services page, register wizard, domain-checker price table) with no code deploy — Phase 8.5 (Pricing Management, 2026-07-08)
 - ✓ Marketing site (Home, Services, About, Contact, Domain Checker, Register, Privacy, Terms) — pre-milestone
 - ✓ Multi-step registration wizard (applicant info, domain, service selection, declaration) with SA + international phone validation — pre-milestone
 - ✓ Real 6-tier hosting pricing (Startup → Enterprise + Parked Domain), kept in sync across two locations — pre-milestone
@@ -120,4 +121,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-04 — v2.0 shipped & verified in production; started milestone v2.1 (Clients, Tickets & Linked Invoicing) — new Clients entity, lightweight ticket tracking, invoice→client linking, dashboard rework. Continues from Phase 6. Research skipped (standard CRUD on the established stack).*
+*Last updated: 2026-07-08 — Phase 8.5 (Pricing Management) complete: owner-managed packages/TLDs/add-ons with Edit→Save-card flow, deactivate + hard delete, live public reflection (services, register, domain-checker). Site Settings moved to /admin/settings. Next: Phase 8.6 Business Settings & Owner Autonomy (sign-off-critical).*

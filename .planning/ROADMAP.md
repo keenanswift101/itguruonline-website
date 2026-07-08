@@ -32,9 +32,9 @@ Full details: [milestones/v2.0-ROADMAP.md](milestones/v2.0-ROADMAP.md)
 **Milestone Goal:** Turn the portal from lead-capture into real client management — a first-class Clients entity, lightweight support-ticket tracking, invoices linked to stored clients, and a dashboard that surfaces open work.
 
 - [x] **Phase 6: Clients Entity + CRM Integration** - Owner can manage clients as a distinct entity, separate from leads, with full CRUD and notes — completed 2026-07-04
-- [ ] **Phase 7: Tickets** - Owner can track support work for a client from creation through resolution
-- [ ] **Phase 8: Linked Invoicing & Delivery** - Owner can invoice a stored client (auto-filled) or go one-off free-text, email the PDF to the client on send, and see a client's full invoice+ticket history
-- [ ] **Phase 8.5: Pricing Management** [INSERTED 2026-07-07] - Owner can add hosting packages / domain TLDs / add-on items, edit them via an explicit Edit→Save-card flow (no accidental auto-save), and deactivate them — all reflected live on the public site
+- [x] **Phase 7: Tickets** - Owner can track support work for a client from creation through resolution — completed 2026-07-07
+- [x] **Phase 8: Linked Invoicing & Delivery** - Owner can invoice a stored client (auto-filled) or go one-off free-text, email the PDF to the client on send, and see a client's full invoice+ticket history — completed 2026-07-05
+- [x] **Phase 8.5: Pricing Management** [INSERTED 2026-07-07] - Owner can add hosting packages / domain TLDs / add-on items, edit them via an explicit Edit→Save-card flow (no accidental auto-save), and deactivate them — all reflected live on the public site — completed 2026-07-08
 - [ ] **Phase 8.6: Business Settings & Owner Autonomy** [INSERTED 2026-07-07, sign-off-critical] - Owner edits banking, business identity, document footer/terms, notification emails, and logo from Settings; PDFs/emails read from the DB so no code changes after handover
 - [ ] **Phase 8.7: Website Submissions → Tickets** [INSERTED 2026-07-07] - Contact-form + registration submissions auto-create tickets (client link optional) and increment the notification bell
 - [ ] **Phase 9: Dashboard Rework + Nav Counters** - Dashboard surfaces open tickets, new leads, unpaid/overdue invoices, monthly revenue, and recent activity; plus total-item count badges on the nav (NAV-01)
@@ -119,8 +119,8 @@ Plans:
 - [x] 08.5-01-PLAN.md — Foundation: is_active on hosting_packages+domain_prices + new addons table (0009 migration), pricing.ts public/admin read split, Wave 0 test stubs
 - [x] 08.5-02-PLAN.md — Packages+domains backend: POST create routes (slug-gen/tld 422) + PATCH full-object + is_active toggle
 - [x] 08.5-03-PLAN.md — Add-ons backend: GET/POST + PATCH (full-object + is_active) for the new addons table
-- [ ] 08.5-04-PLAN.md — Packages+domains admin UI rework: read-only card -> Edit -> Save Changes, Add Package/Add TLD, Deactivate; repoint admin reads
-- [ ] 08.5-05-PLAN.md — Add-ons UI: AddonsTable (Edit->Save-card) + admin section + public /services add-ons section
+- [x] 08.5-04-PLAN.md — Packages+domains admin UI rework: read-only card -> Edit -> Save Changes, Add Package/Add TLD, Deactivate; repoint admin reads
+- [x] 08.5-05-PLAN.md — Add-ons UI: AddonsTable (Edit->Save-card) + admin section + public /services add-ons section
 **UI hint**: yes
 
 ### Phase 8.6: Business Settings & Owner Autonomy [INSERTED 2026-07-07, sign-off-critical]
