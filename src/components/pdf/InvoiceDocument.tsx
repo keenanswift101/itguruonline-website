@@ -2,6 +2,7 @@ import { Document, Page, Text, View, Image } from "@react-pdf/renderer";
 import { formatInvoiceNumber } from "@/lib/invoices";
 import { styles, formatRands } from "@/components/pdf/pdf-shared";
 import { getLogoDataUri } from "@/components/pdf/pdf-logo";
+import type { BusinessSettings } from "@/lib/business-settings";
 
 /**
  * Server-only react-pdf invoice document (D-01). Rendered exclusively via
@@ -35,36 +36,14 @@ export interface InvoicePdfLineItem {
 export interface InvoiceDocumentProps {
   invoice: InvoicePdfInvoice;
   lineItems: InvoicePdfLineItem[];
+  business: BusinessSettings;
 }
 
-// Static EFT banking details — hardcoded per phase context (no DB). Two
-// accounts are offered so the client can pay via whichever bank is more
-// convenient for them.
-const BANK_OPTIONS: Array<{ option: string; rows: Array<[string, string]> }> = [
-  {
-    option: "Option 1",
-    rows: [
-      ["Name", "A.P Isaacs"],
-      ["Bank", "Discovery Bank"],
-      ["Account Number", "124 194 760 24"],
-      ["Branch Code", "679 000"],
-    ],
-  },
-  {
-    option: "Option 2",
-    rows: [
-      ["Name", "A.P Isaacs"],
-      ["Bank", "First National Bank"],
-      ["Account Number", "628 048 039 81"],
-      ["Branch Code", "250 655"],
-    ],
-  },
-];
-
-export function InvoiceDocument({ invoice, lineItems }: InvoiceDocumentProps) {
+export function InvoiceDocument({ invoice, lineItems, business }: InvoiceDocumentProps) {
   const heading = invoice.status === "draft" ? "Draft Invoice" : "Invoice";
   const number = formatInvoiceNumber(invoice.fiscalYear, invoice.sequenceNumber);
-  const logoSrc = getLogoDataUri();
+  // DB-uploaded logo wins; bundled public/FullLogo_Transparent.png is the D-09 fallback.
+  const logoSrc = business.logoDataUri || getLogoDataUri();
 
   return (
     <Document title={`${heading} ${number}`} author="IT-Guru Online">
@@ -82,10 +61,14 @@ export function InvoiceDocument({ invoice, lineItems }: InvoiceDocumentProps) {
             {logoSrc ? (
               <Image src={logoSrc} style={styles.logo} />
             ) : (
-              <Text style={styles.companyName}>IT-Guru Online</Text>
+              <Text style={styles.companyName}>{business.identity.companyName}</Text>
             )}
-            <Text style={styles.companyMeta}>Kuils River, South Africa</Text>
-            <Text style={styles.companyMeta}>https://it-guru.co.za</Text>
+            {business.identity.addressLines.map((line, idx) => (
+              <Text key={idx} style={styles.companyMeta}>
+                {line}
+              </Text>
+            ))}
+            <Text style={styles.companyMeta}>{business.identity.website}</Text>
           </View>
         </View>
 
@@ -151,27 +134,38 @@ export function InvoiceDocument({ invoice, lineItems }: InvoiceDocumentProps) {
           <Text style={styles.totalValue}>{formatRands(invoice.totalRands)}</Text>
         </View>
 
-        {/* Footer: EFT banking details + sign-off */}
+        {/* Footer: EFT banking details + sign-off (bank options driven by DB, D-05) */}
         <View style={styles.footer}>
           <Text style={styles.footerHeading}>Payment via EFT</Text>
           <View style={styles.bankOptionsRow}>
-            {BANK_OPTIONS.map(({ option, rows }) => (
-              <View key={option} style={styles.bankOption}>
-                <Text style={styles.bankOptionLabel}>{option}</Text>
-                {rows.map(([label, value]) => (
-                  <View key={label} style={styles.bankRow}>
-                    <Text style={styles.bankLabel}>{label}</Text>
-                    <Text style={styles.bankValue}>{value}</Text>
-                  </View>
-                ))}
-              </View>
-            ))}
+            {business.bankOptions.map((o, i) => {
+              const rows: Array<[string, string]> = [
+                ["Name", o.accountName],
+                ["Bank", o.bank],
+                ["Account Number", o.accountNumber],
+                ["Branch Code", o.branchCode],
+              ];
+              return (
+                <View key={i} style={styles.bankOption}>
+                  <Text style={styles.bankOptionLabel}>{`Option ${i + 1}`}</Text>
+                  {rows.map(([label, value]) => (
+                    <View key={label} style={styles.bankRow}>
+                      <Text style={styles.bankLabel}>{label}</Text>
+                      <Text style={styles.bankValue}>{value}</Text>
+                    </View>
+                  ))}
+                </View>
+              );
+            })}
           </View>
           <View style={styles.bankRow}>
             <Text style={styles.bankLabel}>Reference</Text>
             <Text style={styles.bankValue}>{number}</Text>
           </View>
-          <Text style={styles.thanks}>Thank you for your business.</Text>
+          {business.invoiceNotes ? (
+            <Text style={styles.clientLine}>{business.invoiceNotes}</Text>
+          ) : null}
+          <Text style={styles.thanks}>{business.invoiceThanksLine}</Text>
         </View>
       </Page>
     </Document>

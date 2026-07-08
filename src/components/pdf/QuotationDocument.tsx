@@ -2,6 +2,7 @@ import { Document, Page, Text, View, Image } from "@react-pdf/renderer";
 import { styles, formatRands } from "@/components/pdf/pdf-shared";
 import { formatQuotationNumber } from "@/lib/quotations";
 import { getLogoDataUri } from "@/components/pdf/pdf-logo";
+import type { BusinessSettings } from "@/lib/business-settings";
 
 /**
  * Server-only react-pdf quotation document (QUOTE-03/QUOTE-06). Structural
@@ -32,12 +33,19 @@ export interface QuotationPdfLineItem {
 export interface QuotationDocumentProps {
   quotation: QuotationPdfQuotation;
   lineItems: QuotationPdfLineItem[];
+  business: BusinessSettings;
 }
 
-export function QuotationDocument({ quotation, lineItems }: QuotationDocumentProps) {
+export function QuotationDocument({ quotation, lineItems, business }: QuotationDocumentProps) {
   const heading = quotation.status === "draft" ? "Draft Quotation" : "Quotation";
   const reference = formatQuotationNumber(quotation.id);
-  const logoSrc = getLogoDataUri();
+  // DB-uploaded logo wins; bundled public/FullLogo_Transparent.png is the D-09 fallback.
+  const logoSrc = business.logoDataUri || getLogoDataUri();
+  // Validity line supports a {validUntil} token; render as-is otherwise (D-06: no banking).
+  const validityLine = business.quotationValidityLine.replace(
+    "{validUntil}",
+    quotation.validUntil
+  );
 
   return (
     <Document title={`${heading} ${reference}`} author="IT-Guru Online">
@@ -52,10 +60,14 @@ export function QuotationDocument({ quotation, lineItems }: QuotationDocumentPro
             {logoSrc ? (
               <Image src={logoSrc} style={styles.logo} />
             ) : (
-              <Text style={styles.companyName}>IT-Guru Online</Text>
+              <Text style={styles.companyName}>{business.identity.companyName}</Text>
             )}
-            <Text style={styles.companyMeta}>Kuils River, South Africa</Text>
-            <Text style={styles.companyMeta}>https://it-guru.co.za</Text>
+            {business.identity.addressLines.map((line, idx) => (
+              <Text key={idx} style={styles.companyMeta}>
+                {line}
+              </Text>
+            ))}
+            <Text style={styles.companyMeta}>{business.identity.website}</Text>
           </View>
         </View>
 
@@ -121,16 +133,12 @@ export function QuotationDocument({ quotation, lineItems }: QuotationDocumentPro
           <Text style={styles.totalValue}>{formatRands(quotation.totalRands)}</Text>
         </View>
 
-        {/* Footer: validity/terms — NOT bank/EFT details (quotation isn't a payment request yet) */}
+        {/* Footer: validity/terms — NOT bank/EFT details (quotation isn't a payment request yet, D-06) */}
         <View style={styles.footer}>
           <Text style={styles.footerHeading}>Validity</Text>
-          <Text style={styles.clientLine}>
-            This quotation is valid until {quotation.validUntil}. All prices are in South African Rand (ZAR).
-          </Text>
-          <Text style={styles.clientLine}>
-            This is a quotation, not a tax invoice — an invoice will be issued on acceptance.
-          </Text>
-          <Text style={styles.thanks}>Thank you for the opportunity.</Text>
+          <Text style={styles.clientLine}>{validityLine}</Text>
+          <Text style={styles.clientLine}>{business.quotationTermsLine}</Text>
+          <Text style={styles.thanks}>{business.quotationThanksLine}</Text>
         </View>
       </Page>
     </Document>
