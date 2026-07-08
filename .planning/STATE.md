@@ -4,13 +4,13 @@ milestone: v2.1
 milestone_name: Clients, Tickets, Invoicing & Quotations
 status: executing
 stopped_at: Completed 08.6-03-PLAN.md
-last_updated: "2026-07-08T12:02:56.181Z"
+last_updated: "2026-07-08T12:04:31.712Z"
 last_activity: 2026-07-08
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 32
-  completed_plans: 30
+  completed_plans: 31
 ---
 
 # Project State
@@ -99,6 +99,7 @@ No outstanding follow-up here. If a future session sees this section, the subdom
 | Phase 08.6 P02 | 13min | 2 tasks | 4 files |
 | Phase 08.6 P05 | 14min | 2 tasks | 5 files |
 | Phase 08.6 P03 | 6min | 2 tasks | 11 files |
+| Phase 08.6 P04 | 14min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -169,6 +170,7 @@ Recent decisions affecting current work:
 - [Phase 08.6]: 08.6-02: Settings write routes upsert every non-logo section to site_settings via onConflictDoUpdate (new KV keys unseeded); PATCH body is camelCase-per-section mapped to SETTINGS_KEYS; logo POST validates PNG/JPEG 400KB data URI, DELETE resets to '' for bundled fallback; did NOT mark SET-01..05 (backend only, UI in plan 06)
 - [Phase 08.6]: 08.6-05: public-site visible contact blocks (footer + contact/privacy/terms) now DB-identity-driven via getBusinessSettings; force-dynamic at (site) layout; SEO metadata left static (D-10); SET-02 stays open until settings UI (plan 06)
 - [Phase 08.6]: 08.6-03: invoice/quotation PDFs + their send/resend emails now read bank/identity/logo/doc-text from getBusinessSettings() per request (components stay pure, routes inject the business prop); banking on invoices only (D-06), bundled logo fallback (D-09); did NOT mark SET-01/02/03/05 complete — PDF-render half only, requirements land with the Settings write route + UI (plans 02/05)
+- [Phase 08.6]: 08.6-04: reminder jobs + register/contact emails resolve recipient/thresholds/identity via getBusinessSettings(); did NOT mark SET-02/SET-04 complete (delivery+signature layer only, owner-editability needs Settings UI plan 06); register/contact identity read is best-effort try/catch so a settings glitch never fails a submission; forgot-password RESET_RECIPIENT left hardcoded per D-12
 
 ### Pending Todos
 
