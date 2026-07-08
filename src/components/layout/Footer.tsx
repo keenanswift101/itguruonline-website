@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { getBusinessSettings } from "@/lib/business-settings";
 
 const footerLinks = {
   services: [
@@ -21,7 +22,9 @@ const footerLinks = {
   ],
 };
 
-export function Footer() {
+export async function Footer() {
+  const { identity } = await getBusinessSettings();
+
   return (
     <footer className="relative overflow-hidden" aria-label="Site footer">
       {/* Background image */}
@@ -78,13 +81,13 @@ export function Footer() {
             <div className="mt-4 text-sm text-slate-300">
               <p>Office Hours: 08:30 – 17:00 Mon – Fri</p>
               <p className="mt-1">
-                <a href="tel:+27729627608" className="hover:text-primary-300 transition-colors">
-                  +27 72 962 7608
+                <a href={`tel:${identity.phone.replace(/\s/g, "")}`} className="hover:text-primary-300 transition-colors">
+                  {identity.phone}
                 </a>
               </p>
               <p>
-                <a href="mailto:info@it-guru.co.za" className="hover:text-primary-300 transition-colors">
-                  info@it-guru.co.za
+                <a href={`mailto:${identity.email}`} className="hover:text-primary-300 transition-colors">
+                  {identity.email}
                 </a>
               </p>
             </div>
