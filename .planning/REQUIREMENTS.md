@@ -124,11 +124,11 @@ Requirements for the v2.1 milestone. Each maps to exactly one roadmap phase (Pha
 | QUOTE-04 | Phase 10 | Pending |
 | QUOTE-05 | Phase 10 | Pending |
 | QUOTE-06 | Phase 10 | Complete |
-| PRICE-06 | Phase 8.5 | Pending |
-| PRICE-07 | Phase 8.5 | Pending |
-| PRICE-08 | Phase 8.5 | Pending |
-| PRICE-09 | Phase 8.5 | Pending |
-| PRICE-10 | Phase 8.5 | Pending |
+| PRICE-06 | Phase 8.5 | In Progress (08.5-02 built the POST create route + slug-gen/uniqueness; owner-facing Add Package UI lands in 08.5-04) |
+| PRICE-07 | Phase 8.5 | In Progress (08.5-02 built the PATCH route accepting full-object edits; Edit→Save-card UI lands in 08.5-04) |
+| PRICE-08 | Phase 8.5 | In Progress (08.5-02 built the PATCH isActive toggle route; Deactivate/Reactivate UI lands in 08.5-04) |
+| PRICE-09 | Phase 8.5 | In Progress (08.5-02 built the POST create-TLD route + PATCH priceRands/isActive; owner-facing UI lands in 08.5-04) |
+| PRICE-10 | Phase 8.5 | In Progress (08.5-03 built the GET/POST/PATCH add-ons routes; owner-facing AddonsTable UI + public services add-ons section land in 08.5-05) |
 | SET-01 | Phase 8.6 | Pending |
 | SET-02 | Phase 8.6 | Pending |
 | SET-03 | Phase 8.6 | Pending |

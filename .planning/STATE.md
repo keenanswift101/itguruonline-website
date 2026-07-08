@@ -2,15 +2,14 @@
 gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Clients, Tickets, Invoicing & Quotations
-status: ready_to_execute
-stopped_at: "Phases 6/7/8/10 complete + verified. Phase 8.5 (Pricing) planned+verified, ready to execute. 8.6 (Business Settings, sign-off-critical)/8.7/9 queued. Session handed off — see Session Continuity."
-last_updated: "2026-07-07T13:00:00.000Z"
-last_activity: 2026-07-07
+status: executing
+last_updated: "2026-07-08T03:43:23.493Z"
+last_activity: 2026-07-08
 progress:
-  total_phases: 5
+  total_phases: 8
   completed_phases: 4
-  total_plans: 21
-  completed_plans: 21
+  total_plans: 26
+  completed_plans: 24
 ---
 
 # Project State
@@ -20,7 +19,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-04)
 
 **Core value:** Every enquiry and client interaction is captured and actionable in one place, with hosting/domain pricing editable live.
-**Current focus:** Phase 07 — tickets
+**Current focus:** Phase 08.5 — pricing-management
 
 **v2.1 design decisions (locked with owner):** Clients = new first-class entity (add manual OR convert enquiry/registration); build lightweight in-portal ticketing (tickets linked to clients); invoice→client via optional `client_id` FK with auto-fill (free-text one-off invoices stay valid); dashboard reworked to show open tickets + new leads + unpaid/overdue invoices + revenue-this-month + recent activity. Research skipped (standard CRUD on the established v2.0 stack).
 
@@ -33,10 +32,10 @@ See: .planning/PROJECT.md (updated 2026-07-04)
 
 ## Current Position
 
-Phase: 8.5 (Pricing Management) — PLANNED + VERIFIED, ready to execute
-Plan: 0/5 executed (plans + research + validation all committed)
-Status: Ready to execute — run `/gsd:execute-phase 8.5`
-Last activity: 2026-07-07
+Phase: 08.5 (pricing-management) — EXECUTING
+Plan: 4 of 5
+Status: Ready to execute
+Last activity: 2026-07-08
 
 Progress: v2.0 shipped (5/5). v2.1: Phases 6 (Clients), 7 (Tickets), 8 (Invoicing & Delivery), 10 (Quotations) COMPLETE. Remaining: 8.5 (Pricing, planned/verified), 8.6 (Business Settings — sign-off-critical), 8.7 (Submissions→Tickets), 9 (Dashboard + nav counters).
 
@@ -92,6 +91,9 @@ No outstanding follow-up here. If a future session sees this section, the subdom
 | Phase 07-tickets P03 | 12min | 2 tasks | 4 files |
 | Phase 07-tickets P04 | 26min | 2 tasks | 4 files |
 | Phase 07-tickets P05 | 16min | 2 tasks | 4 files |
+| Phase 08.5 P01 | 15min | 3 tasks | 7 files |
+| Phase 08.5 P02 | 20min | 2 tasks | 6 files |
+| Phase 08.5 P03 | 8min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -150,6 +152,14 @@ Recent decisions affecting current work:
 - [Phase 07-tickets]: 07-04: TICKET-01/TICKET-04 marked complete - this plan delivers the owner-facing create+list UI that 07-02 left pending
 - [Phase 07-tickets]: 07-05: TicketStatusSelect built as a new ticket-specific component (not reusing StatusSelect.tsx, which is hardcoded to CRM_STATUSES/encodeCrmId with no transition-filtering concept)
 - [Phase 07-tickets]: 07-05: TICKET-02/03/05 and CLIENT-06 marked complete - this plan delivers the owner-facing status/notes UI and client-detail Tickets Card that 07-02/07-03 left pending
+- [Phase 08.5]: 08.5-01: public/admin pricing read-layer split landed as dependency root — getHostingPackages/getDomainPriceMap/getAddons stay active-only, new *Admin variants return all rows
+- [Phase 08.5]: 08.5-01 correction: this plan only built Wave 0 foundation (schema/pricing.ts/test-stubs, no routes/UI) — PRICE-06..10 stay unmarked/Pending; will be marked complete as 08.5-02..05 deliver the actual owner-facing CRUD + UI, mirroring 06-01/08-01/10-01/07-01 pattern
+- [Phase 08.5]: 08.5-03: addons/route.test.ts guard tests use static top-level imports (not dynamic await import) since db/index.ts's db export is a lazy Proxy safe for JWT-only guard tests
+- [Phase 08.5]: 08.5-02: domains PATCH .set(parsed.data) replaces the old hardcoded .set({ priceRands }) so an isActive-only toggle no longer requires/overwrites priceRands
+- [Phase 08.5]: 08.5-02: packages/domains POST routes derive slug/validate TLD server-side and pre-check uniqueness before insert (422 not 500), mirroring billing-schedules/route.ts pattern
+- [Phase 08.5]: 08.5-03: fixed accidental co-commit of parallel executor's in-progress domains files via soft reset + selective restage (shared-worktree git hygiene, no source changes)
+- [Phase 08.5]: 08.5-02 correction: did not mark PRICE-06/07/08/09 complete - this plan only built the backend POST/PATCH routes (no owner-facing UI); reverted REQUIREMENTS.md checkboxes/traceability back to unchecked/In Progress, mirroring the 06-01/08-01/10-01/07-01/08.5-01 pattern - UI ships in 08.5-04
+- [Phase 08.5]: 08.5-03 correction: PRICE-10 reverted to unchecked/In Progress in REQUIREMENTS.md — this plan only built the backend GET/POST/PATCH addons routes, not the owner-facing AddonsTable UI or public services add-ons section (that's 08.5-05's job)
 
 ### Pending Todos
 
@@ -166,16 +176,19 @@ Recent decisions affecting current work:
 **Everything is committed on `dev` and pushed to origin/dev. `dev` is 24 commits ahead of `main` (main = last prod deploy `218ad9f`). Nothing is lost; a fresh session resumes cleanly.**
 
 ### DONE this session (v2.1)
+
 - Phase 6 Clients ✅, Phase 8 Linked Invoicing & Delivery ✅, Phase 10 Quotations ✅, Phase 7 Tickets ✅ (all verified). Plus: brand logo on all PDFs, global toast+spinner feedback system across every admin action, friendly line-item validation messages, dev-only CSP unsafe-eval fix.
 - Deployed to prod once this session (`218ad9f`): Clients + Invoicing & Delivery + Quotations + toasts + logo. **NOT yet deployed: Phase 7 Tickets, the friendly-message fix, the CSP dev fix, and everything from Phase 8.5 onward.**
 
 ### NEXT — resume order
+
 1. **`/gsd:execute-phase 8.5`** (Pricing Management) — 5 plans/4 waves, PLANNED + VERIFIED, ready. Adds packages/domains/add-ons, Edit→Save-card UX (retires per-field auto-save), deactivate. Migration 0009.
 2. **Phase 8.6 Business Settings** (SIGN-OFF-CRITICAL) — plan+build: owner edits banking/business-identity/doc-footer/notification-emails/logo from Settings; PDFs/emails read from `site_settings` (currently HARDCODED in InvoiceDocument.tsx lines 47-59, 85-88). `/gsd:plan-phase 8.6`.
 3. **Phase 8.7 Submissions→Tickets** — auto-create a ticket from each contact/registration submission + bump bell. NOTE: requires making `tickets.client_id` NULLABLE (currently NOT NULL) — migration + UI must handle null client.
 4. **Phase 9 Dashboard + Nav counters** — overview tiles + total-item count badges on nav (NAV-01, "total items" not actionable).
 
 ### LOCAL DEV state (owner is testing locally)
+
 - Use **`netlify dev` → http://localhost:3000** (NOT 8888 — netlify's 8888 proxy has an ERR_CONTENT_DECODING_FAILED bug that serves blank pages; 3000 is netlify dev's real Next server with the DB). Bare `npm run dev` has NO database.
 - Local DB migrations applied through **0008** (tickets). When Phase 8.5 runs, apply 0009 locally with `netlify database migrations apply`.
 - **LESSON: when a newly-built feature errors locally with "Failed query", the migration hasn't been applied to the LOCAL dev DB — run `netlify database migrations apply`.** (This is what caused the tickets-page runtime error 2026-07-07, now fixed.)
@@ -184,6 +197,7 @@ Recent decisions affecting current work:
 - CSP dev fix (unsafe-eval in dev) needs a `netlify dev` restart to take effect.
 
 ### Open todos (`.planning/todos/pending/`)
+
 - Notification bell for registrations (partly built), pricing add-packages (now Phase 8.5), + others.
 
 Resume file: None
