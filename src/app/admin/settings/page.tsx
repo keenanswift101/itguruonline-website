@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { getBusinessSettings } from "@/lib/business-settings";
 import ChangePasswordForm from "@/components/forms/ChangePasswordForm";
+import { IdentityCard } from "./IdentityCard";
+import { BankingCard } from "./BankingCard";
 import { NotificationsCard } from "./NotificationsCard";
 import { DocumentTextCard } from "./DocumentTextCard";
 
@@ -31,6 +33,10 @@ export default async function AdminSettingsPage() {
       </div>
 
       <section aria-label="Business settings" className="space-y-6 max-w-3xl">
+        <IdentityCard identity={settings.identity} fromEmail={settings.fromEmail} />
+
+        <BankingCard bankOptions={settings.bankOptions} />
+
         <DocumentTextCard
           invoiceNotes={settings.invoiceNotes}
           invoiceThanksLine={settings.invoiceThanksLine}
