@@ -6,6 +6,7 @@ import { IdentityCard } from "./IdentityCard";
 import { BankingCard } from "./BankingCard";
 import { NotificationsCard } from "./NotificationsCard";
 import { DocumentTextCard } from "./DocumentTextCard";
+import { LogoCard } from "./LogoCard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Settings" };
@@ -53,6 +54,8 @@ export default async function AdminSettingsPage() {
           enquiryStaleDays={settings.enquiryStaleDays}
           invoiceOverdueReminderDays={settings.invoiceOverdueReminderDays}
         />
+
+        <LogoCard logoDataUri={settings.logoDataUri} />
       </section>
 
       <div className="rounded-xl border border-(--border-color) bg-(--bg-primary)/80 backdrop-blur-sm p-8 max-w-md w-full">

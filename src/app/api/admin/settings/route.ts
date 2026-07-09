@@ -15,8 +15,9 @@ export const dynamic = "force-dynamic";
 
 /**
  * Owner-facing Settings write endpoint (Phase 8.6). Supersedes the historical
- * PATCH /api/admin/pricing/settings — it persists every non-logo business
- * detail to the `site_settings` KV table, reusing the zod schemas from plan 01.
+ * (now-removed) PATCH /api/admin/pricing/settings — it persists every non-logo
+ * business detail to the `site_settings` KV table, reusing the zod schemas from
+ * plan 01.
  *
  * NEW keys (bank_options, business_identity, from_email, reminder_recipient_email,
  * bcc_copy_address, invoice_notes, invoice_thanks_line, quotation_* lines) may not

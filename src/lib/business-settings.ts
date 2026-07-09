@@ -186,8 +186,7 @@ export const documentTextSchema = z.object({
 });
 
 /**
- * Notification/automation fields (SET-04) — mirrors the bounds of the existing
- * PATCH schema in src/app/api/admin/pricing/settings/route.ts for the shared
+ * Notification/automation fields (SET-04) — the shared
  * contact_email / enquiry_stale_days / invoice_overdue_reminder_days keys, plus
  * the newly-editable reminder-recipient and BCC-copy addresses.
  */
