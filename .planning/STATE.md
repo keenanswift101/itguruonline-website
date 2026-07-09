@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.1
 milestone_name: Clients, Tickets, Invoicing & Quotations
 status: executing
-stopped_at: Completed 08.6-03-PLAN.md
-last_updated: "2026-07-08T12:04:31.712Z"
-last_activity: 2026-07-08
+stopped_at: Completed 08.6-06-PLAN.md (Phase 8.6 complete, 6/6)
+last_updated: "2026-07-09T04:28:24.818Z"
+last_activity: 2026-07-09
 progress:
   total_phases: 8
-  completed_phases: 5
+  completed_phases: 6
   total_plans: 32
-  completed_plans: 31
+  completed_plans: 32
 ---
 
 # Project State
@@ -33,12 +33,12 @@ See: .planning/PROJECT.md (updated 2026-07-04)
 
 ## Current Position
 
-Phase: 08.6 (business-settings-owner-autonomy) — EXECUTING
-Plan: 4 of 6
-Status: Ready to execute
-Last activity: 2026-07-08
+Phase: 08.6 (business-settings-owner-autonomy) — COMPLETE (6/6 plans executed)
+Plan: 6 of 6 (all plans done — awaiting phase verification/sign-off)
+Status: Phase execution complete
+Last activity: 2026-07-09
 
-Progress: v2.0 shipped (5/5). v2.1: Phases 6 (Clients), 7 (Tickets), 8 (Invoicing & Delivery), 8.5 (Pricing Management — verified 8/8, completed 2026-07-08), 10 (Quotations) COMPLETE. Remaining: 8.6 (Business Settings — sign-off-critical), 8.7 (Submissions→Tickets), 9 (Dashboard + nav counters).
+Progress: v2.0 shipped (5/5). v2.1: Phases 6 (Clients), 7 (Tickets), 8 (Invoicing & Delivery), 8.5 (Pricing Management — verified 8/8, completed 2026-07-08), 8.6 (Business Settings — sign-off-critical, 6/6 executed 2026-07-09), 10 (Quotations) COMPLETE. Remaining: 8.7 (Submissions→Tickets), 9 (Dashboard + nav counters).
 
 ## Side Task: admin.it-guru.co.za subdomain — DONE (2026-07-04)
 
@@ -100,6 +100,7 @@ No outstanding follow-up here. If a future session sees this section, the subdom
 | Phase 08.6 P05 | 14min | 2 tasks | 5 files |
 | Phase 08.6 P03 | 6min | 2 tasks | 11 files |
 | Phase 08.6 P04 | 14min | 2 tasks | 6 files |
+| Phase 08.6 P06 | 7min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -171,6 +172,7 @@ Recent decisions affecting current work:
 - [Phase 08.6]: 08.6-05: public-site visible contact blocks (footer + contact/privacy/terms) now DB-identity-driven via getBusinessSettings; force-dynamic at (site) layout; SEO metadata left static (D-10); SET-02 stays open until settings UI (plan 06)
 - [Phase 08.6]: 08.6-03: invoice/quotation PDFs + their send/resend emails now read bank/identity/logo/doc-text from getBusinessSettings() per request (components stay pure, routes inject the business prop); banking on invoices only (D-06), bundled logo fallback (D-09); did NOT mark SET-01/02/03/05 complete — PDF-render half only, requirements land with the Settings write route + UI (plans 02/05)
 - [Phase 08.6]: 08.6-04: reminder jobs + register/contact emails resolve recipient/thresholds/identity via getBusinessSettings(); did NOT mark SET-02/SET-04 complete (delivery+signature layer only, owner-editability needs Settings UI plan 06); register/contact identity read is best-effort try/catch so a settings glitch never fails a submission; forgot-password RESET_RECIPIENT left hardcoded per D-12
+- [Phase 08.6]: 08.6-06: Settings page reworked into 5 Edit->Save cards (Identity, Banking, Document Text, Notifications, Logo) mirroring Phase 8.5 pricing UX; retired auto-save SiteSettingsForm + legacy /api/admin/pricing/settings route+test; Banking uses card-level error (zod flattens array), Logo uses hidden file input+label; SET-01..05 now editable end-to-end
 
 ### Pending Todos
 
@@ -184,8 +186,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-07-08T12:02:42.806Z
-Stopped at: Completed 08.6-03-PLAN.md
+Last session: 2026-07-09T04:28:24.810Z
+Stopped at: Completed 08.6-06-PLAN.md (Phase 8.6 complete, 6/6)
 
 ### THIS SESSION (2026-07-08) — what just happened
 

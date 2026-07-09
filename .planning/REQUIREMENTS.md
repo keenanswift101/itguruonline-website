@@ -63,11 +63,11 @@ Requirements for the v2.1 milestone. Each maps to exactly one roadmap phase (Pha
 
 *Goal: after handover the owner never edits code to change their own details. All the following move from hardcoded constants into `site_settings` (or a settings store), edited from the Settings page, and read by the PDF/email components.*
 
-- [ ] **SET-01**: Owner can edit banking/EFT details (multiple bank options — name, bank, account number, branch code; add/remove options) shown on the invoice + quotation PDF footers
-- [ ] **SET-02**: Owner can edit business identity (company name, physical address, email, phone, website) used across all PDFs and email templates
-- [ ] **SET-03**: Owner can edit document footer & terms text (quotation validity/terms line, invoice notes, "thank you for your business" line, hosting setup-fee note)
-- [ ] **SET-04**: Owner can edit notification/automation settings from Settings (reminder-recipient email, BCC copy address, stale-enquiry days, overdue-invoice days)
-- [ ] **SET-05**: Owner can upload/replace the business logo used on PDFs (and any other reasonable owner-facing settings identified during build)
+- [x] **SET-01**: Owner can edit banking/EFT details (multiple bank options — name, bank, account number, branch code; add/remove options) shown on the invoice + quotation PDF footers
+- [x] **SET-02**: Owner can edit business identity (company name, physical address, email, phone, website) used across all PDFs and email templates
+- [x] **SET-03**: Owner can edit document footer & terms text (quotation validity/terms line, invoice notes, "thank you for your business" line, hosting setup-fee note)
+- [x] **SET-04**: Owner can edit notification/automation settings from Settings (reminder-recipient email, BCC copy address, stale-enquiry days, overdue-invoice days)
+- [x] **SET-05**: Owner can upload/replace the business logo used on PDFs (and any other reasonable owner-facing settings identified during build)
 
 ### Website Submissions → Tickets (added 2026-07-07, Phase 8.7)
 
@@ -129,11 +129,11 @@ Requirements for the v2.1 milestone. Each maps to exactly one roadmap phase (Pha
 | PRICE-08 | Phase 8.5 | Complete (2026-07-08) |
 | PRICE-09 | Phase 8.5 | Complete (2026-07-08) |
 | PRICE-10 | Phase 8.5 | Complete (2026-07-08) |
-| SET-01 | Phase 8.6 | Pending |
-| SET-02 | Phase 8.6 | Pending |
-| SET-03 | Phase 8.6 | Pending |
-| SET-04 | Phase 8.6 | Pending |
-| SET-05 | Phase 8.6 | Pending |
+| SET-01 | Phase 8.6 | Complete |
+| SET-02 | Phase 8.6 | Complete |
+| SET-03 | Phase 8.6 | Complete |
+| SET-04 | Phase 8.6 | Complete |
+| SET-05 | Phase 8.6 | Complete |
 | SUBMIT-01 | Phase 8.7 | Pending |
 | SUBMIT-02 | Phase 8.7 | Pending |
 | NAV-01 | Phase 9 | Pending |
