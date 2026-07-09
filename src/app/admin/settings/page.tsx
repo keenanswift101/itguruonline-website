@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { getSiteSettings } from "@/lib/pricing";
+import { getBusinessSettings } from "@/lib/business-settings";
 import ChangePasswordForm from "@/components/forms/ChangePasswordForm";
-import { SiteSettingsForm } from "./SiteSettingsForm";
+import { NotificationsCard } from "./NotificationsCard";
+import { DocumentTextCard } from "./DocumentTextCard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Settings" };
@@ -11,20 +12,41 @@ export default async function AdminSettingsPage() {
   const session = await requireAdmin();
   if (!session) redirect("/admin/login");
 
-  const settings = await getSiteSettings();
+  const settings = await getBusinessSettings();
 
   return (
     <main className="p-8 space-y-10">
       <div>
-        <a href="/admin/dashboard" className="text-sm text-(--text-secondary) hover:text-(--text-primary) underline">
+        <a
+          href="/admin/dashboard"
+          className="text-sm text-(--text-secondary) hover:text-(--text-primary) underline"
+        >
           ← Back to Dashboard
         </a>
-        <h1 className="text-2xl font-bold text-(--text-primary) mt-2">Settings</h1>
+        <h1 className="text-2xl font-bold text-(--text-primary) mt-2">Business Settings</h1>
+        <p className="text-sm text-(--text-secondary) mt-1">
+          Edit any business detail below — changes apply to the next PDF, email, or page
+          with no code deploy.
+        </p>
       </div>
 
-      <section aria-label="Site settings" className="space-y-3 max-w-3xl">
-        <h2 className="text-lg font-semibold text-(--text-primary)">Site Settings</h2>
-        <SiteSettingsForm settings={settings} />
+      <section aria-label="Business settings" className="space-y-6 max-w-3xl">
+        <DocumentTextCard
+          invoiceNotes={settings.invoiceNotes}
+          invoiceThanksLine={settings.invoiceThanksLine}
+          quotationValidityLine={settings.quotationValidityLine}
+          quotationTermsLine={settings.quotationTermsLine}
+          quotationThanksLine={settings.quotationThanksLine}
+          hostingSetupFeeNote={settings.hostingSetupFeeNote}
+        />
+
+        <NotificationsCard
+          reminderRecipientEmail={settings.reminderRecipientEmail}
+          bccCopyAddress={settings.bccCopyAddress}
+          contactEmail={settings.contactEmail}
+          enquiryStaleDays={settings.enquiryStaleDays}
+          invoiceOverdueReminderDays={settings.invoiceOverdueReminderDays}
+        />
       </section>
 
       <div className="rounded-xl border border-(--border-color) bg-(--bg-primary)/80 backdrop-blur-sm p-8 max-w-md w-full">
